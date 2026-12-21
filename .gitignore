@@ -155,3 +155,19 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Raw datasets & source spreadsheets (never commit raw source data)
+data/raw/
+*.xlsx
+*.xls
+*.csv
+*.ods
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# macOS
+.DS_Store
