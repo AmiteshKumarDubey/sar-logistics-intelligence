@@ -119,6 +119,112 @@ Complete Phase 2 only. Do not start frontend or CRM development. Provide the fin
   - Matched every independent reconciliation benchmark to the exact paisa (`raw`: ₹371,856,326.53 / GP ₹53,180,179.95; `dedup`: ₹364,074,952.12 / GP ₹51,624,755.81; `active`: ₹361,720,752.12 / GP ₹51,375,555.81 / GP% 14.20% / 1,385 jobs).
   - Created and ran `tests/test_pipeline.py` — **19/19 tests passing** (`0.551s`).
 
+### Prompt 3 — Phase 3: Frontend Architecture, Analytics Engine & Overview Dashboard
+- **Date:** 2026-12-21
+- **Model / Tool:** Antigravity (Gemini Helium — High → Medium on resume)
+- **Goal:** Scaffold React + TypeScript + Vite + Tailwind CSS + Recharts + Lucide + Vitest frontend with exact scaled `BigInt` financial engine, Overview dashboard, filters, rankings, exceptions table, Assumptions & FX drawer, and clear placeholders for Data Quality and Enquiry Tracker.
+- **Actual Prompt (verbatim):**
+```text
+Phase 2 is approved. Proceed with Phase 3: frontend architecture, core analytics engine and sales and operations dashboard.
+
+Use the existing specification, cleaned shipment JSON, audit summary JSON and data-cleaning pipeline as the source of truth.
+
+**Technology Stack**
+- React.js
+- TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui
+- Recharts
+- Lucide icons
+- Vitest
+
+**Application Design**
+
+Build an original, premium enterprise logistics dashboard named "SAR Logistics Intelligence".
+
+Use a refined light theme with deep navy navigation, white surfaces, subtle borders, professional typography and accessible contrast.
+
+Create a responsive sidebar and navigation for Overview, Data Quality and Enquiry Tracker. Implement Overview first. Clearly identify unfinished pages without fake functionality.
+
+**Dashboard Requirements**
+
+1. Five KPI cards:
+   - Total Revenue
+   - Gross Profit
+   - GP Percentage
+   - Total Jobs
+   - Average Payment Days
+
+2. Six fully functional filters:
+   - Month
+   - Zone
+   - Branch
+   - Salesperson
+   - Mode
+   - Direction
+
+3. Additional status filter with active jobs selected by default.
+
+4. Zone and branch performance comparison using revenue, GP and job count.
+
+5. Salesperson performance ranking sortable by revenue and GP.
+
+6. Operational exceptions table displaying negative-margin jobs, invoices unpaid for more than 60 days and delivered shipments without invoices.
+
+7. Provide useful search, sorting, pagination, reset filters, empty states and clear chart tooltips.
+
+8. Show reporting assumptions, indicative exchange rates, reporting as-of date and suspicious financial outlier warnings. Allow controlled FX changes and sensitivity comparison without modifying source data.
+
+**Financial Accuracy**
+
+Use a shared, pure, typed analytics engine for all calculations.
+
+Aggregate exact native currency values with configured exchange rates using decimal arithmetic or safely scaled integers. Do not sum per-row rounded INR display values. Round only for display.
+
+Calculate GP percentage using total GP divided by total revenue. Handle zero revenue safely.
+
+Default unfiltered active dashboard benchmarks:
+
+- Revenue: INR 361,720,752.12
+- Gross profit: INR 51,375,555.81
+- GP margin: approximately 14.20%
+- Jobs: 1,385
+- Average payment days: approximately 42.15
+- Unpaid invoices over 60 days: 227
+
+Do not hardcode these values into the application.
+
+Exclude ambiguous payment dates from average payment-day calculations, but do not classify genuinely paid shipments as unpaid merely because their resolved payment date is null.
+
+All Months must include the 11 active shipments with ambiguous booking dates. Specific month filters must exclude them and disclose this limitation.
+
+Every KPI, chart, ranking and exception table must respond consistently to shared dashboard filters. Show data coverage and calculation definitions where necessary.
+
+**Code Quality**
+
+Organize the application into reusable components, typed data models, filter utilities, analytics functions and page modules.
+
+Preserve the existing Python pipeline and its tests.
+
+Add frontend tests covering financial reconciliation, combined filters, zero-revenue handling, unknown dates, weighted GP percentage and configurable exchange rates.
+
+Run the frontend tests, Python tests and production build. Inspect the rendered dashboard for responsiveness and visual defects.
+
+Update the AI log with this actual prompt and genuine review findings.
+
+Do not implement the CRM or full Data Quality page in this phase. Do not deploy yet.
+
+Provide a complete implementation summary, test results, and instructions for starting the local development server. Stop and wait for my approval.
+```
+- **Continuation Note:** Resumed after `npm install` completed with `Resume the interrupted Phase 3 implementation from the current project state...` to add `OverviewPage`, `PlaceholderPage`, `App`, `main`, and `src/lib/analytics.test.ts`.
+- **Outcome:**
+  - Built `src/lib/money.ts` (`BigInt` scaled-integer exact FX arithmetic), `src/lib/analytics.ts`, `src/lib/format.ts`, shadcn-style UI primitives (`src/components/ui/*`), `AppShell`, `FilterBar`, `KpiCards`, `ZoneBranchView`, `MonthlyTrendChart`, `SalespersonRanking`, `ExceptionsTable`, `AssumptionsDrawer`, `OverviewPage`, and `PlaceholderPage`.
+  - **Vitest (`npm test`):** `13/13` passed (`32ms` test runtime).
+  - **Python ETL (`npm run test:py`):** `19/19` passed (`0.534s`).
+  - **Production build (`npm run build`):** `tsc -b && vite build` passed cleanly (`1.45s`).
+  - *Visual QA limitation:* Automated Chrome inspection could not connect because Chrome remote debugging (`DevToolsActivePort`) was not enabled in the local browser environment.
+
 ---
 
 ## Places Where the AI Got Something Wrong (Honest Record)
@@ -134,6 +240,13 @@ Complete Phase 2 only. Do not start frontend or CRM development. Provide the fin
   1. Storing per-row 2-decimal rounded `revenueInr`/`costInr`/`grossProfitInr` in `src/data/shipments.json` creates a cumulative **₹0.05–₹0.07 drift** if a consumer naively sums those fields (`364,074,952.17` vs exact Decimal `364,074,952.12`), because 52 AED jobs converted at `× 22.90` carry 3–4 decimal digits before rounding.
   2. During an inline verification check on `raw_rows`, a quick one-liner filtered `status != 'Cancelled'` directly on `raw_rows` *without deduplicating first*, temporarily printing `369,502,126.53` instead of the true active revenue `361,720,752.12` (the ETL pipeline itself had the correct order: deduplicate first, then exclude Cancelled).
 - **How it was caught:** Cross-checking `sum(shipments.json rounded rows)` against `audit_summary.json` exact `Decimal` sums immediately surfaced the ₹0.05–₹0.07 drift, and comparing the inline check against `clean_shipments.py`'s reconciliation caught the missing dedup step in the verification snippet. Documented `assumptions.roundingPolicy` in both `pipeline/clean_shipments.py` and `docs/data-audit.md` so the Phase 3 frontend will always aggregate from native `revenue`/`cost` × `fxRates` and round once for display.
+
+### Catch #3 — Minor UI copy bug & build/QA observations during Phase 3
+- **What went wrong:**
+  1. In the sidebar `Source Governance` card (`src/components/layout/AppShell.tsx`), literal markdown backticks (`` `CUST-001`–`CUST-080` ``) were accidentally placed inside JSX text, which would render ugly backtick characters in the browser.
+  2. Vite build warned about the single JS chunk (`2,020.11 kB` minified, `311.24 kB` gzip) because `src/data/shipments.json` (~1.67 MB) and `recharts` are bundled together into the main chunk.
+  3. Initial `npm install` hung inside the sandbox (no network access) and had to be cancelled and re-run outside the sandbox.
+- **How it was caught:** Reviewing written components during the Phase 3 resume caught and fixed the literal backticks in `AppShell.tsx`. The chunk-size warning is noted for optional code-splitting / JSON optimization during final polish (Phase 6/7).
 
 ---
 
