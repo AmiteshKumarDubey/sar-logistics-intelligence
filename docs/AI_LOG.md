@@ -41,20 +41,103 @@ Stop after completing the analysis and planning phase. Wait for my approval befo
   - Updated `.gitignore` to exclude raw spreadsheet files (`data/raw/`, `*.xlsx`, `*.xls`, `*.csv`, `*.ods`).
   - Produced `docs/data-audit.md`, `docs/specification.md`, and this `docs/AI_LOG.md` without modifying the original dataset or implementing application code prematurely.
 
+### Prompt 2 — Phase 2: Reproducible ETL Pipeline, Reconciliation & Automated Tests
+- **Date:** 2026-12-21
+- **Model / Tool:** Antigravity (Gemini Helium — High)
+- **Goal:** Build the Python stdlib ETL pipeline with chronology-aware date normalization, approved indicative FX rates (`USD = 84.00`, `AED = 22.90`), customer pseudonymization, Decimal financial reconciliation against independent benchmarks, and automated unit/integration tests.
+- **Actual Prompt (verbatim):**
+```text
+Phase 1 is approved. Proceed with Phase 2 only: data cleaning, transformation, financial reconciliation and automated testing.
+
+The following business decisions are approved:
+
+1. Use configurable indicative exchange rates: INR = 1, USD = 84.00, AED = 22.90. Clearly label these as assumptions, not verified historical accounting rates.
+2. Use 2026-12-21 as the default reporting as-of date, with 2026-12-15 as an alternative snapshot date.
+3. Exclude Cancelled shipments from default active-business KPIs while including Booked, In transit and Delivered shipments.
+4. Retain all 9 suspicious financial outliers with appropriate flags. Provide a separate sensitivity calculation without modifying their original amounts.
+5. Generate derived JSON for deployment, excluding unnecessary customer information, raw workbook contents, and unrelated sensitive fields. Keep the original workbook gitignored.
+6. Implement chronology-aware date normalization. Preserve original values, document inferred corrections and distinguish ambiguous dates from confirmed errors. Do not silently assign uncertain dates.
+
+Implementation requirements:
+
+- Create a reproducible Python ETL pipeline that accepts the workbook path as an argument.
+- Remove exact duplicates without destroying the original dataset.
+- Normalize salesperson aliases and branch-zone mismatches.
+- Preserve original currencies and financial values alongside converted values.
+- Use Decimal or an equivalent approach for reliable financial calculations.
+- Generate cleaned shipment records, issue flags and structured audit/reconciliation data.
+- Correctly handle null dates, zero revenue and invalid chronology.
+- Calculate weighted GP percentage and average payment days using eligible records only.
+- Treat legitimate business exceptions separately from confirmed data errors.
+- Record the number of records excluded from date-dependent metrics and why.
+- Generate before-and-after financial reconciliation using identical FX assumptions.
+
+Independent reconciliation benchmarks at the approved indicative exchange rates:
+
+- Raw revenue: approximately INR 371,856,326.53
+- Raw gross profit: approximately INR 53,180,179.95
+- Deduplicated revenue: approximately INR 364,074,952.12
+- Deduplicated gross profit: approximately INR 51,624,755.81
+- Active revenue: approximately INR 361,720,752.12
+- Active gross profit: approximately INR 51,375,555.81
+- Active GP margin: approximately 14.20%
+- Active jobs: 1,385
+
+Investigate and explain any differences beyond reasonable rounding. Do not hardcode these expected results into production calculations.
+
+Create and run automated tests for deduplication, name normalization, currency conversion, date parsing, cancellation handling, GP calculations and exception detection.
+
+Update the data quality documentation and AI log with actual implementation decisions and genuine AI errors identified during testing.
+
+Do not build the frontend or CRM yet.
+
+After completion, provide:
+1. Files created or modified.
+2. Final data reconciliation.
+3. Test execution results.
+4. Remaining assumptions and limitations.
+
+Stop and wait for my approval before starting Phase 3.
+```
+- **Continuation Note:** The initial Phase 2 run was interrupted after writing `pipeline/clean_shipments.py` and generating the first draft of `src/data/*.json`, and was resumed from that existing state with:
+```text
+The previous Phase 2 execution was interrupted before completion.
+
+Resume from the existing project state. Do not restart from scratch.
+
+Review the previously approved Phase 2 prompt, existing documentation, partially implemented pipeline/clean_shipments.py, and all current file changes.
+
+Identify completed and pending tasks. Verify the existing code, fix incomplete implementations, complete the data-cleaning pipeline, generate the required JSON outputs, run automated tests, and reconcile the financial results against the approved benchmarks.
+
+Preserve all valid existing work.
+
+Complete Phase 2 only. Do not start frontend or CRM development. Provide the final implementation summary and test results, then wait for my approval.
+```
+- **Outcome:**
+  - Implemented `pipeline/clean_shipments.py` (CLI accepting workbook path, `--out-dir`, `--as-of`, `--alt-as-of`, `--usd-inr`, `--aed-inr`, `--check`). Added explicit `assumptions.roundingPolicy`.
+  - Generated minimized derived artifacts `src/data/shipments.json` (1,500 records, 0 raw customer names) and `src/data/audit_summary.json`.
+  - Matched every independent reconciliation benchmark to the exact paisa (`raw`: ₹371,856,326.53 / GP ₹53,180,179.95; `dedup`: ₹364,074,952.12 / GP ₹51,624,755.81; `active`: ₹361,720,752.12 / GP ₹51,375,555.81 / GP% 14.20% / 1,385 jobs).
+  - Created and ran `tests/test_pipeline.py` — **19/19 tests passing** (`0.551s`).
+
 ---
 
-## Places Where the AI Got Something Wrong (To Be Updated Honestly During Build)
-
-*(Will be populated with ≥2 verified real mistakes caught during Phases 1–7, including initial bugs/wrong assumptions during coding and analysis.)*
+## Places Where the AI Got Something Wrong (Honest Record)
 
 ### Catch #1 — Script bug & naive date-swap over-correction during Phase 1 audit
 - **What went wrong:**
   1. In the first draft of the read-only Python audit script (`audit_dataset.py`), iterating over `for jno, rs in dup_jobs.items()` treated the integer frequency count as a list of row dicts and crashed with `TypeError: 'int' object is not iterable`.
   2. More importantly, an initial naive heuristic (*"swap month and day on all Excel serial dates where `day ≤ 12`"*) mistakenly swapped **21 legitimate ISO `YYYY-MM-DD` booking dates** (e.g., `SAR27200`: `2026-10-04` → `2026-04-10`, creating a bogus 181-day invoicing lag; `SAR26164`: `2026-09-12` → `2026-12-09`, creating a bogus -85-day lag!) and masked **4+ ISO-formatted rows** inside `{9,10,11}` (`SAR26230`, `SAR27129`, `SAR26341`).
-- **How it was caught:** Checking the month/day frequency histograms of the swapped dates revealed 19 unexpected bookings in Jan–Aug 2026 and 2 in Dec 2026, plus checking the invoicing lag (`invoice_date - booking_date`) against the clean `DD/MM/YYYY` baseline (`3–20 days`). Inspecting individual rows proved the source CSV mixed ~96.4% `DD/MM/YYYY` with ~3.6% `YYYY-MM-DD`, which led to the chronology-aware resolution rule and explicit `ambiguous_date` flagging instead of blind swapping.
+- **How it was caught:** Checking the month/day frequency histograms of the swapped dates revealed 19 unexpected bookings in Jan–Aug 2026 and 2 in Dec 2026, plus checking the invoicing lag (`invoice_date - booking_date`) against the clean `DD/MM/YYYY` baseline (`3–20 days`). Inspecting individual rows indicated that the underlying source likely mixed `DD/MM/YYYY` (inferred ~96.4%) with ISO `YYYY-MM-DD` (inferred ~3.6%) — **note: these percentages are inferred from the supplied `.xlsx` XML serial-date patterns and lag histograms, not independently confirmed against the original un-imported CSV file**. This led to the chronology-aware resolution rule and explicit `ambiguous_date` flagging instead of blind swapping.
+
+### Catch #2 — Per-row rounded FX drift & ad-hoc verification filter slip during Phase 2
+- **What went wrong:**
+  1. Storing per-row 2-decimal rounded `revenueInr`/`costInr`/`grossProfitInr` in `src/data/shipments.json` creates a cumulative **₹0.05–₹0.07 drift** if a consumer naively sums those fields (`364,074,952.17` vs exact Decimal `364,074,952.12`), because 52 AED jobs converted at `× 22.90` carry 3–4 decimal digits before rounding.
+  2. During an inline verification check on `raw_rows`, a quick one-liner filtered `status != 'Cancelled'` directly on `raw_rows` *without deduplicating first*, temporarily printing `369,502,126.53` instead of the true active revenue `361,720,752.12` (the ETL pipeline itself had the correct order: deduplicate first, then exclude Cancelled).
+- **How it was caught:** Cross-checking `sum(shipments.json rounded rows)` against `audit_summary.json` exact `Decimal` sums immediately surfaced the ₹0.05–₹0.07 drift, and comparing the inline check against `clean_shipments.py`'s reconciliation caught the missing dedup step in the verification snippet. Documented `assumptions.roundingPolicy` in both `pipeline/clean_shipments.py` and `docs/data-audit.md` so the Phase 3 frontend will always aggregate from native `revenue`/`cost` × `fxRates` and round once for display.
 
 ---
 
 ## Verification Notes
 - Original Excel dataset SHA-256 recorded pre-analysis: `3fd434d52e358cff3a696113078cfe03c1b450953e430255f091979ac3bcaef9` (unchanged).
+- Original CSV date-format proportions (`~96.4% DD/MM/YYYY` vs `~3.6% YYYY-MM-DD`) are **inferred** from the `.xlsx` workbook's Excel serial-date patterns and invoice-lag histograms — **not independently confirmed** against the original un-imported CSV file, which was not provided.
 - Note on attachments: 3rd uploaded attachment was the HRBP assessment invitation email screenshot (`23rd December 2026` deadline), not a separate Job Description document.

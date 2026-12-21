@@ -296,3 +296,45 @@ Before finalizing production KPIs (email to `nishant.sharma@sartransport.com` if
 7. **`In transit` with `payment_date` (70 jobs):** Are these advance-paid shipments (normal credit rule) or stale operational status updates?
 8. **Negative-margin `Booked` / `In transit` jobs:** Should `SAR27033` (Booked, -27.54%) and the 6 `In transit` negative-margin jobs be flagged as *estimated loss risk* rather than *realized loss*?
 9. **Job Description Attachment:** The 3rd uploaded file was the assessment invitation email screenshot (confirming submission deadline **23rd December 2026**, HRBP contact `aman.varma@sarlogisolutions.com`, and company info `SAR Transport Systems Pvt. Ltd.`). No separate formal JD document was present in the attachments.
+
+---
+
+## 7. Phase 2 Implemented ETL Reconciliation & Verification
+
+**Pipeline:** `pipeline/clean_shipments.py` (Python 3 stdlib, strictly read-only on source workbook)  
+**Outputs:** `src/data/shipments.json` (1,500 records, customer names pseudonymized as `CUST-001`..`CUST-080`, 0 real names leaked) and `src/data/audit_summary.json`  
+**Automated tests:** `tests/test_pipeline.py` — **19/19 passed** (`python3 -m unittest discover -s tests -v`)  
+**Approved indicative FX assumptions:** `INR = 1`, `USD = 84.00`, `AED = 22.90` *(indicative reporting assumptions, NOT verified historical accounting spot rates)*
+
+### 7.1 Consolidated INR Reconciliation (Identical FX Assumptions)
+
+| Stage | Jobs | Revenue (INR) | Cost (INR) | Gross Profit (INR) | GP % | Benchmark Check |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Raw (all rows) | 1,530 | 371,856,326.53 | 318,676,146.59 | 53,180,179.95 | 14.30% | Exact match (`rev`, `gp`) |
+| Deduplicated (unique `job_no`) | 1,500 | 364,074,952.12 | 312,450,196.31 | 51,624,755.81 | 14.18% | Exact match (`rev`, `gp`) |
+| Cancelled excluded (10 non-zero) | 115 | 2,354,200.00 | 2,105,000.00 | 249,200.00 | 10.59% | — |
+| **Active** (`Booked`, `In transit`, `Delivered`) | **1,385** | **361,720,752.12** | **310,345,196.31** | **51,375,555.81** | **14.20%** | Exact match (`jobs`, `rev`, `gp`, `gp%`) |
+| *Sensitivity only:* Active excl. 9 unverified 10× outliers | 1,376 | 351,379,752.12 | 297,724,706.31 | 53,655,045.81 | 15.27% | Originals untouched |
+| Suspected 10× outliers only (4 rev + 5 cost) | 9 | 10,341,000.00 | 12,620,490.00 | -2,279,490.00 | -22.04% | Flagged for branch verification |
+
+> **Rounding notes (verified to 4 decimal places in Python `Decimal`):**
+> - Exact unrounded Raw sums: `rev = 371,856,326.5320`, `cost = 318,676,146.5850`, `gp = 53,180,179.9470`. Independently rounding each displayed total with `ROUND_HALF_UP` yields `371,856,326.53 − 318,676,146.59` vs `gp = 53,180,179.95` (₹0.01 display difference, driven by 4-decimal AED conversions at `× 22.90`).
+> - Summing per-row rounded `revenueInr` / `costInr` / `grossProfitInr` from `shipments.json` drifts by **₹0.05–₹0.07** vs exact `Decimal` totals (`364,074,952.17` vs `364,074,952.12`). Downstream frontend analytics (Phase 3) **must** aggregate from native `revenue`/`cost` × `fxRates` and round once for display.
+
+### 7.2 Date-Resolution Breakdown & Metric Exclusions (Dedup / Active)
+
+| Field | `exact_dmy` | `exact_iso` | `exact_symmetric` | `inferred_swap` | `inferred_iso` | `ambiguous` *(kept `null`)* | `missing` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `bookingDate` | 869 | 33 | 48 | 511 | 24 | **15** (11 active, 4 cancelled) | 0 |
+| `invoiceDate` | 740 | 0 | 48 | 461 | 0 | **0** | 251 |
+| `paymentDate` | 244 | 0 | 21 | 166 | 0 | **18** (all active) | 1,051 |
+
+- **Excluded from `bookingMonth` grouping (active):** **11** jobs with unresolved ambiguous `booking_date` (`SAR27084`, `SAR26394`, `SAR27400`, `SAR26818`, `SAR26543`, `SAR26522`, `SAR27303`, `SAR26842`, `SAR27468`, `SAR26306`, `SAR27375`). Active resolved months: `2026-09` (485), `2026-10` (445), `2026-11` (444).
+- **Avg days invoice → payment (active paid jobs):** **42.15 days** (median 40.0d, min 15d, max 88d) across **431 eligible jobs**; **18** paid jobs excluded due to ambiguous `payment_date` (`m,d ∈ {9..12}`, both candidates inside `[15, 95]` days); **0** excluded for invalid chronology.
+- **Unpaid > 60 days (active, 800 eligible unpaid invoiced jobs; 136 excluded with no invoice, 0 ambiguous invoice dates):**
+  - Default snapshot **`2026-12-21`**: **227** jobs unpaid > 60 days.
+  - Alternative snapshot **`2026-12-15`**: **175** jobs unpaid > 60 days.
+- **Separation of confirmed data errors vs legitimate business exceptions (`flagCountsDedup`):**
+  - *Data-error / normalization flags:* `date_swapped_inferred` (931), `salesperson_normalized` (34), `ambiguous_date` (33), `cancelled_nonzero_financials` (10), `invoice_before_booking` (7), `branch_zone_mismatch` (6), `suspected_10x_cost_typo` (5), `suspected_10x_revenue_typo` (4).
+  - *Business-exception flags:* `unpaid_over_60d` (227 as of 2026-12-21), `paid_while_in_transit` (70), `negative_margin` (20), `delivered_no_invoice` (18), `in_transit_no_invoice` (3).
+  - *Mathematical note on `invoiceDate`:* All 134 `invoiceDate` Excel serials with `m,d ∈ {9..12}, m ≠ d` resolved uniquely (`0` had both candidates inside the `[3, 20]` day lag window, because swapping `m ≠ d` shifts dates by ≥ 29 days).

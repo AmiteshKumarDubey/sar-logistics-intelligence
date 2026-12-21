@@ -1,0 +1,793 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-21",
+    "sourceSheet": "shipments",
+    "sourceSha256": "3fd434d52e358cff3a696113078cfe03c1b450953e430255f091979ac3bcaef9",
+    "dataMinimization": "Raw workbook internals excluded; customer names pseudonymized as CUST-001..CUST-080 for safe static deployment.",
+    "uniqueCustomerCount": 80,
+    "distinctSalespersonsRaw": 30,
+    "distinctSalespersonsCanonical": 24,
+    "branchesCount": 12,
+    "zonesCount": 4
+  },
+  "assumptions": {
+    "fxRates": {
+      "INR": 1.0,
+      "USD": 84.0,
+      "AED": 22.9
+    },
+    "fxDisclaimer": "Indicative reporting exchange rates (INR=1, USD=84.00, AED=22.90) approved as assumptions \u2014 NOT verified historical accounting spot rates.",
+    "roundingPolicy": "All financial totals are accumulated in exact Decimal precision from native amounts multiplied by FX rates and rounded once (ROUND_HALF_UP, 2dp) for display. Per-row rounded revenueInr/costInr values are for display only and may drift by a few paise if summed naively.",
+    "defaultAsOfDate": "2026-12-21",
+    "alternativeAsOfDate": "2026-12-15",
+    "activeScope": "Includes Booked, In transit, Delivered; excludes Cancelled.",
+    "outlierRule": "Retains all 9 suspected 10x outliers unmodified; flags rev/cost > 2.0 or cost/rev > 2.0 and provides separate sensitivity figures.",
+    "datePolicy": "Chronology-aware joint resolution (3..20d invoice lag, 15..95d payment lag, Sep-Nov 2026 booking window). Unresolved ambiguous Excel serial dates remain null with preserved raw values & candidate lists \u2014 never silently guessed."
+  },
+  "reconciliation": {
+    "raw": {
+      "jobs": 1530,
+      "revenueInr": 371856326.53,
+      "costInr": 318676146.59,
+      "grossProfitInr": 53180179.95,
+      "gpPct": 14.3,
+      "byCurrency": {
+        "AED": {
+          "jobs": 53,
+          "revenue": 543894.68,
+          "cost": 452734.05,
+          "grossProfit": 91160.63,
+          "gpPct": 16.76
+        },
+        "INR": {
+          "jobs": 1409,
+          "revenue": 342214840.0,
+          "cost": 293768430.0,
+          "grossProfit": 48446410.0,
+          "gpPct": 14.16
+        },
+        "USD": {
+          "jobs": 68,
+          "revenue": 204598.79,
+          "cost": 173096.51,
+          "grossProfit": 31502.28,
+          "gpPct": 15.4
+        }
+      }
+    },
+    "deduplicated": {
+      "jobs": 1500,
+      "revenueInr": 364074952.12,
+      "costInr": 312450196.31,
+      "grossProfitInr": 51624755.81,
+      "gpPct": 14.18,
+      "byCurrency": {
+        "AED": {
+          "jobs": 52,
+          "revenue": 539979.64,
+          "cost": 449799.54,
+          "grossProfit": 90180.1,
+          "gpPct": 16.7
+        },
+        "INR": {
+          "jobs": 1380,
+          "revenue": 334523120.0,
+          "cost": 287609680.0,
+          "grossProfit": 46913440.0,
+          "gpPct": 14.02
+        },
+        "USD": {
+          "jobs": 68,
+          "revenue": 204598.79,
+          "cost": 173096.51,
+          "grossProfit": 31502.28,
+          "gpPct": 15.4
+        }
+      }
+    },
+    "cancelledExcluded": {
+      "jobs": 115,
+      "revenueInr": 2354200.0,
+      "costInr": 2105000.0,
+      "grossProfitInr": 249200.0,
+      "gpPct": 10.59,
+      "byCurrency": {
+        "INR": {
+          "jobs": 115,
+          "revenue": 2354200.0,
+          "cost": 2105000.0,
+          "grossProfit": 249200.0,
+          "gpPct": 10.59
+        }
+      }
+    },
+    "cancelledNonZeroOnly": {
+      "jobs": 10,
+      "revenueInr": 2354200.0,
+      "costInr": 2105000.0,
+      "grossProfitInr": 249200.0,
+      "gpPct": 10.59,
+      "byCurrency": {
+        "INR": {
+          "jobs": 10,
+          "revenue": 2354200.0,
+          "cost": 2105000.0,
+          "grossProfit": 249200.0,
+          "gpPct": 10.59
+        }
+      }
+    },
+    "active": {
+      "jobs": 1385,
+      "revenueInr": 361720752.12,
+      "costInr": 310345196.31,
+      "grossProfitInr": 51375555.81,
+      "gpPct": 14.2,
+      "byCurrency": {
+        "AED": {
+          "jobs": 52,
+          "revenue": 539979.64,
+          "cost": 449799.54,
+          "grossProfit": 90180.1,
+          "gpPct": 16.7
+        },
+        "INR": {
+          "jobs": 1265,
+          "revenue": 332168920.0,
+          "cost": 285504680.0,
+          "grossProfit": 46664240.0,
+          "gpPct": 14.05
+        },
+        "USD": {
+          "jobs": 68,
+          "revenue": 204598.79,
+          "cost": 173096.51,
+          "grossProfit": 31502.28,
+          "gpPct": 15.4
+        }
+      }
+    },
+    "sensitivityActiveExcl10xOutliers": {
+      "jobs": 1376,
+      "revenueInr": 351379752.12,
+      "costInr": 297724706.31,
+      "grossProfitInr": 53655045.81,
+      "gpPct": 15.27,
+      "byCurrency": {
+        "AED": {
+          "jobs": 52,
+          "revenue": 539979.64,
+          "cost": 449799.54,
+          "grossProfit": 90180.1,
+          "gpPct": 16.7
+        },
+        "INR": {
+          "jobs": 1256,
+          "revenue": 321827920.0,
+          "cost": 272884190.0,
+          "grossProfit": 48943730.0,
+          "gpPct": 15.21
+        },
+        "USD": {
+          "jobs": 68,
+          "revenue": 204598.79,
+          "cost": 173096.51,
+          "grossProfit": 31502.28,
+          "gpPct": 15.4
+        }
+      }
+    },
+    "outliers10xOnly": {
+      "jobs": 9,
+      "revenueInr": 10341000.0,
+      "costInr": 12620490.0,
+      "grossProfitInr": -2279490.0,
+      "gpPct": -22.04,
+      "byCurrency": {
+        "INR": {
+          "jobs": 9,
+          "revenue": 10341000.0,
+          "cost": 12620490.0,
+          "grossProfit": -2279490.0,
+          "gpPct": -22.04
+        }
+      }
+    },
+    "deltas": {
+      "duplicatesRemovedCount": 30,
+      "duplicatesRevenueInr": 7781374.41,
+      "duplicatesGrossProfitInr": 1555424.14,
+      "cancelledRevenueInr": 2354200.0,
+      "cancelledGrossProfitInr": 249200.0,
+      "outliersNetRevenueInr": 10341000.0,
+      "outliersNetGrossProfitInr": -2279490.0
+    }
+  },
+  "dateQuality": {
+    "fieldResolutionCounts": {
+      "bookingDate": {
+        "ambiguous": 15,
+        "exact_dmy": 869,
+        "exact_iso": 33,
+        "exact_symmetric": 48,
+        "inferred_iso": 24,
+        "inferred_swap": 511
+      },
+      "invoiceDate": {
+        "exact_dmy": 740,
+        "exact_symmetric": 48,
+        "inferred_swap": 461,
+        "missing": 251
+      },
+      "paymentDate": {
+        "ambiguous": 18,
+        "exact_dmy": 244,
+        "exact_symmetric": 21,
+        "inferred_swap": 166,
+        "missing": 1051
+      }
+    },
+    "activeBookingMonthDistribution": {
+      "2026-09": 485,
+      "2026-10": 445,
+      "2026-11": 444
+    },
+    "activeExcludedFromMonthFilter": 11,
+    "defaultSnapshot": {
+      "asOfDate": "2026-12-21",
+      "paidJobsEligible": 431,
+      "avgPaymentDays": 42.15,
+      "medianPaymentDays": 40.0,
+      "minPaymentDays": 15,
+      "maxPaymentDays": 88,
+      "excludedFromAvgPaymentDays": {
+        "ambiguousDates": 18,
+        "invalidChronology": 0
+      },
+      "unpaidJobsEligible": 800,
+      "unpaidOver60DaysCount": 227,
+      "unpaidOver60DaysSampleJobs": [
+        "SAR26593",
+        "SAR27225",
+        "SAR26810",
+        "SAR26676",
+        "SAR27165",
+        "SAR26547",
+        "SAR26843",
+        "SAR26156",
+        "SAR26733",
+        "SAR26205"
+      ],
+      "excludedFromUnpaidAging": {
+        "noInvoice": 136,
+        "ambiguousInvoiceDate": 0
+      }
+    },
+    "alternativeSnapshot": {
+      "asOfDate": "2026-12-15",
+      "paidJobsEligible": 431,
+      "avgPaymentDays": 42.15,
+      "medianPaymentDays": 40.0,
+      "minPaymentDays": 15,
+      "maxPaymentDays": 88,
+      "excludedFromAvgPaymentDays": {
+        "ambiguousDates": 18,
+        "invalidChronology": 0
+      },
+      "unpaidJobsEligible": 800,
+      "unpaidOver60DaysCount": 175,
+      "unpaidOver60DaysSampleJobs": [
+        "SAR26593",
+        "SAR27225",
+        "SAR26810",
+        "SAR26676",
+        "SAR27165",
+        "SAR26547",
+        "SAR26843",
+        "SAR26733",
+        "SAR26205",
+        "SAR26212"
+      ],
+      "excludedFromUnpaidAging": {
+        "noInvoice": 136,
+        "ambiguousInvoiceDate": 0
+      }
+    }
+  },
+  "issues": {
+    "exactDuplicatesDropped": {
+      "count": 30,
+      "conflictingDuplicates": 0,
+      "examples": [
+        "SAR26094",
+        "SAR27221",
+        "SAR26793",
+        "SAR27390",
+        "SAR26732",
+        "SAR26217",
+        "SAR26484",
+        "SAR26026",
+        "SAR27133",
+        "SAR26305"
+      ],
+      "allDropped": [
+        {
+          "jobNo": "SAR26094",
+          "currency": "INR",
+          "revenue": 52350.0,
+          "cost": 42880.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR27221",
+          "currency": "INR",
+          "revenue": 240740.0,
+          "cost": 184920.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26793",
+          "currency": "INR",
+          "revenue": 117940.0,
+          "cost": 106290.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR27390",
+          "currency": "INR",
+          "revenue": 508350.0,
+          "cost": 385580.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26732",
+          "currency": "INR",
+          "revenue": 433490.0,
+          "cost": 329650.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26217",
+          "currency": "INR",
+          "revenue": 516510.0,
+          "cost": 482660.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26484",
+          "currency": "INR",
+          "revenue": 18680.0,
+          "cost": 15860.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26026",
+          "currency": "INR",
+          "revenue": 399940.0,
+          "cost": 307350.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR27133",
+          "currency": "INR",
+          "revenue": 237390.0,
+          "cost": 185310.0,
+          "status": "Booked"
+        },
+        {
+          "jobNo": "SAR26305",
+          "currency": "INR",
+          "revenue": 150000.0,
+          "cost": 134110.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26825",
+          "currency": "INR",
+          "revenue": 196290.0,
+          "cost": 170390.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26851",
+          "currency": "INR",
+          "revenue": 59670.0,
+          "cost": 48360.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26001",
+          "currency": "INR",
+          "revenue": 195990.0,
+          "cost": 155310.0,
+          "status": "Booked"
+        },
+        {
+          "jobNo": "SAR26915",
+          "currency": "INR",
+          "revenue": 295710.0,
+          "cost": 223990.0,
+          "status": "In transit"
+        },
+        {
+          "jobNo": "SAR27391",
+          "currency": "AED",
+          "revenue": 3915.04,
+          "cost": 2934.51,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26758",
+          "currency": "INR",
+          "revenue": 314980.0,
+          "cost": 234540.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR27474",
+          "currency": "INR",
+          "revenue": 569060.0,
+          "cost": 451990.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26035",
+          "currency": "INR",
+          "revenue": 212160.0,
+          "cost": 170640.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26029",
+          "currency": "INR",
+          "revenue": 580240.0,
+          "cost": 442550.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR27212",
+          "currency": "INR",
+          "revenue": 578030.0,
+          "cost": 458310.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26711",
+          "currency": "INR",
+          "revenue": 120370.0,
+          "cost": 99850.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26599",
+          "currency": "INR",
+          "revenue": 231270.0,
+          "cost": 203580.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26435",
+          "currency": "INR",
+          "revenue": 213260.0,
+          "cost": 169160.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26706",
+          "currency": "INR",
+          "revenue": 165400.0,
+          "cost": 140930.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26416",
+          "currency": "INR",
+          "revenue": 253470.0,
+          "cost": 193650.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR27321",
+          "currency": "INR",
+          "revenue": 89850.0,
+          "cost": 67530.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26096",
+          "currency": "INR",
+          "revenue": 158330.0,
+          "cost": 131080.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26799",
+          "currency": "INR",
+          "revenue": 77600.0,
+          "cost": 59920.0,
+          "status": "Booked"
+        },
+        {
+          "jobNo": "SAR26208",
+          "currency": "INR",
+          "revenue": 317990.0,
+          "cost": 258460.0,
+          "status": "Delivered"
+        },
+        {
+          "jobNo": "SAR26728",
+          "currency": "INR",
+          "revenue": 386660.0,
+          "cost": 303900.0,
+          "status": "Delivered"
+        }
+      ]
+    },
+    "flagCountsDedup": {
+      "ambiguous_date": 33,
+      "branch_zone_mismatch": 6,
+      "cancelled_nonzero_financials": 10,
+      "date_swapped_inferred": 931,
+      "delivered_no_invoice": 18,
+      "in_transit_no_invoice": 3,
+      "invoice_before_booking": 7,
+      "negative_margin": 20,
+      "paid_while_in_transit": 70,
+      "salesperson_normalized": 34,
+      "suspected_10x_cost_typo": 5,
+      "suspected_10x_revenue_typo": 4,
+      "unpaid_over_60d": 227
+    },
+    "flagExamplesDedup": {
+      "ambiguous_date": [
+        "SAR26705",
+        "SAR27285",
+        "SAR26698",
+        "SAR26026",
+        "SAR26117",
+        "SAR27084",
+        "SAR26394",
+        "SAR27400",
+        "SAR27442",
+        "SAR26818"
+      ],
+      "branch_zone_mismatch": [
+        "SAR26851",
+        "SAR26002",
+        "SAR26989",
+        "SAR27357",
+        "SAR26229",
+        "SAR27464"
+      ],
+      "cancelled_nonzero_financials": [
+        "SAR26655",
+        "SAR26178",
+        "SAR27256",
+        "SAR26909",
+        "SAR27424",
+        "SAR26914",
+        "SAR26504",
+        "SAR27348",
+        "SAR26983",
+        "SAR26679"
+      ],
+      "date_swapped_inferred": [
+        "SAR27047",
+        "SAR26593",
+        "SAR27460",
+        "SAR26825",
+        "SAR27225",
+        "SAR27417",
+        "SAR26050",
+        "SAR27294",
+        "SAR26694",
+        "SAR26539"
+      ],
+      "delivered_no_invoice": [
+        "SAR26291",
+        "SAR27046",
+        "SAR27056",
+        "SAR26492",
+        "SAR26325",
+        "SAR26049",
+        "SAR27008",
+        "SAR26015",
+        "SAR26927",
+        "SAR26130"
+      ],
+      "in_transit_no_invoice": [
+        "SAR27153",
+        "SAR26713",
+        "SAR27198"
+      ],
+      "invoice_before_booking": [
+        "SAR26205",
+        "SAR27164",
+        "SAR27450",
+        "SAR27312",
+        "SAR26544",
+        "SAR27467",
+        "SAR26848"
+      ],
+      "negative_margin": [
+        "SAR27207",
+        "SAR26082",
+        "SAR26362",
+        "SAR26304",
+        "SAR26027",
+        "SAR26691",
+        "SAR27364",
+        "SAR27266",
+        "SAR27052",
+        "SAR26756"
+      ],
+      "paid_while_in_transit": [
+        "SAR26858",
+        "SAR27200",
+        "SAR27341",
+        "SAR26401",
+        "SAR27355",
+        "SAR27202",
+        "SAR27485",
+        "SAR26100",
+        "SAR27172",
+        "SAR27066"
+      ],
+      "salesperson_normalized": [
+        "SAR27221",
+        "SAR27250",
+        "SAR27063",
+        "SAR26511",
+        "SAR26896",
+        "SAR26886",
+        "SAR27305",
+        "SAR26915",
+        "SAR26780",
+        "SAR27350"
+      ],
+      "suspected_10x_cost_typo": [
+        "SAR26691",
+        "SAR27266",
+        "SAR26802",
+        "SAR27472",
+        "SAR26626"
+      ],
+      "suspected_10x_revenue_typo": [
+        "SAR26703",
+        "SAR27487",
+        "SAR26726",
+        "SAR27037"
+      ],
+      "unpaid_over_60d": [
+        "SAR26593",
+        "SAR27225",
+        "SAR26810",
+        "SAR26676",
+        "SAR27165",
+        "SAR26547",
+        "SAR26843",
+        "SAR26156",
+        "SAR26733",
+        "SAR26205"
+      ]
+    },
+    "dataErrorFlagTypes": [
+      "ambiguous_date",
+      "branch_zone_mismatch",
+      "cancelled_nonzero_financials",
+      "date_swapped_inferred",
+      "invoice_before_booking",
+      "salesperson_normalized",
+      "suspected_10x_cost_typo",
+      "suspected_10x_revenue_typo"
+    ],
+    "businessExceptionFlagTypes": [
+      "delivered_no_invoice",
+      "in_transit_no_invoice",
+      "negative_margin",
+      "paid_while_in_transit",
+      "unpaid_over_60d"
+    ],
+    "ambiguousBookingDatesActive": [
+      {
+        "jobNo": "SAR27084",
+        "raw": "excel:2026-09-11",
+        "candidates": [
+          "2026-09-11",
+          "2026-11-09"
+        ],
+        "status": "Booked"
+      },
+      {
+        "jobNo": "SAR26394",
+        "raw": "excel:2026-09-11",
+        "candidates": [
+          "2026-09-11",
+          "2026-11-09"
+        ],
+        "status": "Booked"
+      },
+      {
+        "jobNo": "SAR27400",
+        "raw": "excel:2026-11-09",
+        "candidates": [
+          "2026-09-11",
+          "2026-11-09"
+        ],
+        "status": "Booked"
+      },
+      {
+        "jobNo": "SAR26818",
+        "raw": "excel:2026-10-11",
+        "candidates": [
+          "2026-10-11",
+          "2026-11-10"
+        ],
+        "status": "Booked"
+      },
+      {
+        "jobNo": "SAR26543",
+        "raw": "excel:2026-11-09",
+        "candidates": [
+          "2026-09-11",
+          "2026-11-09"
+        ],
+        "status": "Booked"
+      },
+      {
+        "jobNo": "SAR26522",
+        "raw": "excel:2026-11-09",
+        "candidates": [
+          "2026-09-11",
+          "2026-11-09"
+        ],
+        "status": "Booked"
+      },
+      {
+        "jobNo": "SAR27303",
+        "raw": "excel:2026-09-11",
+        "candidates": [
+          "2026-09-11",
+          "2026-11-09"
+        ],
+        "status": "Booked"
+      },
+      {
+        "jobNo": "SAR26842",
+        "raw": "excel:2026-10-09",
+        "candidates": [
+          "2026-09-10",
+          "2026-10-09"
+        ],
+        "status": "Booked"
+      },
+      {
+        "jobNo": "SAR27468",
+        "raw": "excel:2026-09-10",
+        "candidates": [
+          "2026-09-10",
+          "2026-10-09"
+        ],
+        "status": "Booked"
+      },
+      {
+        "jobNo": "SAR26306",
+        "raw": "excel:2026-09-11",
+        "candidates": [
+          "2026-09-11",
+          "2026-11-09"
+        ],
+        "status": "Delivered"
+      },
+      {
+        "jobNo": "SAR27375",
+        "raw": "excel:2026-09-11",
+        "candidates": [
+          "2026-09-11",
+          "2026-11-09"
+        ],
+        "status": "Booked"
+      }
+    ]
+  }
+}
