@@ -29,15 +29,31 @@ export function FilterBar({
   excludedByMonthCount,
   hasActiveCustomFilters,
 }: FilterBarProps) {
+  const activeFilterCount = [
+    filters.month !== 'ALL',
+    filters.zone !== 'ALL',
+    filters.branch !== 'ALL',
+    filters.salesperson !== 'ALL',
+    filters.mode !== 'ALL',
+    filters.direction !== 'ALL',
+    filters.status !== 'ACTIVE',
+  ].filter(Boolean).length;
+
   return (
     <Card className="p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Filter className="h-3.5 w-3.5 text-slate-500" />
           <span className="text-xs font-semibold text-slate-700">Dashboard Filters</span>
-          <span className="hidden text-[11px] text-slate-400 sm:inline">
-            All KPIs, charts, rankings & exceptions update together
-          </span>
+          {activeFilterCount > 0 ? (
+            <span className="rounded-full bg-[#0f2942]/10 px-2 py-0.5 text-[10px] font-semibold text-[#0f2942]">
+              {activeFilterCount} active
+            </span>
+          ) : (
+            <span className="hidden text-[11px] text-slate-400 sm:inline">
+              All KPIs, charts, rankings &amp; exceptions update together
+            </span>
+          )}
         </div>
         <Button
           variant="outline"

@@ -4,7 +4,7 @@ This log documents the key prompts used to build this project, how AI output was
 
 ---
 
-## Key Prompts
+## Key Prompts (5 Core Prompts)
 
 ### Prompt 1 — Phase 1: Requirements Extraction, Programmatic Data Audit & Architecture Plan
 - **Date:** 2026-12-21
@@ -416,6 +416,83 @@ Do not deploy yet. Provide the implementation summary and test results, then wai
   - **Vitest (`npm test`):** `27/27` passed (`89ms` test runtime).
   - **Python ETL (`npm run test:py`):** `19/19` passed (`0.530s`).
   - **Production build (`npm run build`):** passed cleanly after fixing the unused import.
+
+---
+
+## Continuation & Final Refinement (Phase 6 Polish & Pre-Submission QA)
+
+*(Preserved outside the 5 core feature prompts above to keep the log aligned with the assignment's 3–5 key prompts guideline.)*
+
+### Phase 6 — Final UI Polish, Product Experience & QA
+- **Date:** 2026-12-23
+- **Model / Tool:** Antigravity (Gemini Helium — Medium)
+- **Goal:** Polish visual hierarchy, add strictly data-driven dynamic insights to Overview, improve Data Quality quick-jump navigation, remove irrelevant shipment FX/as-of controls from CRM, fix singular/plural & zero-outlier messaging, optimize bundle via lazy loading & code splitting, and verify all tests/build without committing or deploying.
+- **Actual Prompt (verbatim):**
+```text
+Phase 5 is approved. Proceed with Phase 6:
+Final UI Polish, Product Experience and Quality Assurance.
+
+The core functionality of Parts A, B and C is complete.
+Do not rebuild the application or change existing
+financial calculations, data cleaning rules or CRM logic.
+
+1. Upgrade the overall UI to a premium, modern enterprise
+   logistics analytics platform with consistent typography,
+   spacing, colors, cards, charts and visual hierarchy.
+
+2. Improve the Overview dashboard with concise, actionable
+   business insights dynamically derived from the selected
+   data. Do not hardcode insights or invent statistics.
+
+3. Improve Data Quality Report readability, navigation
+   and visual presentation without hiding audit details.
+
+4. Polish the CRM pipeline board, enquiry forms,
+   follow-up lists, table view and empty states.
+
+5. Remove irrelevant shipment FX controls and historical
+   reporting dates from the CRM page.
+
+6. Fix minor UX issues:
+   - Singular/plural labels such as "1 zones".
+   - Neutral messaging when zero outliers are present.
+   - Clear filter states and reset behavior.
+   - Accessible tooltips and keyboard navigation.
+
+7. Verify responsiveness at 1440px, 1280px, 768px
+   and 390px viewport widths.
+
+8. Optimize bundle size through lazy loading and
+   code splitting where appropriate.
+
+9. Verify all existing functionality, financial benchmarks,
+   CRM persistence, validation and error handling.
+
+10. Run all frontend tests, Python tests and production build.
+    Fix any regressions.
+
+11. Review the original assignment and README against every
+    mandatory requirement. Document remaining limitations.
+
+12. Preserve honest AI usage documentation and ensure no
+    confidential raw data or secrets are exposed.
+
+Avoid unnecessary animations, decorative gradients,
+fake metrics and unnecessary new dependencies.
+
+Do not deploy or commit automatically.
+Provide a detailed summary of changes, test results
+and remaining issues, then wait for my approval.
+```
+- **Continuation Note:** Interrupted mid-phase due to usage quota limit and resumed cleanly from existing `git status` / `git diff` without reverting or duplicating work.
+- **Outcome:**
+  - Created `src/lib/insights.ts` (`deriveOverviewInsights`, `pluralize`) and `src/lib/insights.test.ts` (**4 new tests**).
+  - Updated `OverviewPage.tsx` (dynamic Key Insights strip, neutral zero-outlier banner, pluralized labels), `FilterBar.tsx` (active filter count badge), `ZoneBranchView.tsx` & `SalespersonRanking.tsx` (pluralized labels), `AssumptionsDrawer.tsx` (Escape-to-close), `DataQualityPage.tsx` (quick-jump section nav with `scroll-mt-20`), `AppShell.tsx` (hid shipment FX/as-of controls & swapped governance note on CRM view).
+  - Added `React.lazy` + `Suspense` in `src/App.tsx` and Rollup `manualChunks` in `vite.config.ts`, reducing main app entry chunk from `2,116.46 kB` (`332.92 kB` gzip) to **`97.54 kB`** (`25.52 kB` gzip).
+  - **Vitest (`npm test`):** `31/31` passed across 4 test files (`150ms`).
+  - **Python ETL (`npm run test:py`):** `19/19` passed (`0.588s`).
+  - **Production build (`npm run build`):** passed cleanly (`1.68s`).
+  - Verified no raw `.xlsx`/`.csv`/`.xls`/`.ods`/`.env` files are tracked in Git.
 
 ---
 

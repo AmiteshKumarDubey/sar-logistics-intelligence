@@ -1,11 +1,8 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import rawShipments from '@/data/shipments.json';
 import rawAuditSummary from '@/data/audit_summary.json';
 import { AppShell } from '@/components/layout/AppShell';
-import { AssumptionsDrawer } from '@/components/dashboard/AssumptionsDrawer';
 import { OverviewPage } from '@/pages/OverviewPage';
-import { DataQualityPage } from '@/pages/DataQualityPage';
-import { EnquiryTrackerPage } from '@/pages/EnquiryTrackerPage';
 import {
   computeSensitivityComparison,
   DEFAULT_FILTERS,
@@ -19,8 +16,34 @@ import type {
   Shipment,
 } from '@/types/shipment';
 
+const DataQualityPage = lazy(() =>
+  import('@/pages/DataQualityPage').then((m) => ({ default: m.DataQualityPage }))
+);
+const EnquiryTrackerPage = lazy(() =>
+  import('@/pages/EnquiryTrackerPage').then((m) => ({
+    default: m.EnquiryTrackerPage,
+  }))
+);
+const AssumptionsDrawer = lazy(() =>
+  import('@/components/dashboard/AssumptionsDrawer').then((m) => ({
+    default: m.AssumptionsDrawer,
+  }))
+);
+
 const SHIPMENTS = rawShipments as Shipment[];
 const AUDIT_SUMMARY = rawAuditSummary as AuditSummary;
+
+function PageFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-[240px] items-center justify-center rounded-xl border border-slate-200 bg-white text-xs text-slate-500"
+    >
+      Loading view…
+    </div>
+  );
+}
 
 export function App() {
   const [activePage, setActivePage] = useState<AppPage>('overview');
@@ -67,30 +90,38 @@ export function App() {
           withOutliersKpis={sensitivity.withOutliers}
           withoutOutliersKpis={sensitivity.withoutOutliers}
         />
-      ) : activePage === 'data-quality' ? (
-        <DataQualityPage
-          shipments={SHIPMENTS}
-          auditSummary={AUDIT_SUMMARY}
-          fxRates={fxRates}
-          asOfDate={filters.asOfDate}
-          onOpenAssumptions={() => setAssumptionsOpen(true)}
-        />
       ) : (
-        <EnquiryTrackerPage />
+        <Suspense fallback={<PageFallback />}>
+          {activePage === 'data-quality' ? (
+            <DataQualityPage
+              shipments={SHIPMENTS}
+              auditSummary={AUDIT_SUMMARY}
+              fxRates={fxRates}
+              asOfDate={filters.asOfDate}
+              onOpenAssumptions={() => setAssumptionsOpen(true)}
+            />
+          ) : (
+            <EnquiryTrackerPage />
+          )}
+        </Suspense>
       )}
 
-      <AssumptionsDrawer
-        open={assumptionsOpen}
-        onClose={() => setAssumptionsOpen(false)}
-        fxRates={fxRates}
-        onApplyFxRates={setFxRates}
-        asOfDate={filters.asOfDate}
-        onChangeAsOfDate={(d) => handleFilterChange('asOfDate', d)}
-        excludeOutliers10x={filters.excludeOutliers10x}
-        onToggleOutliers={(ex) => handleFilterChange('excludeOutliers10x', ex)}
-        withOutliers={sensitivity.withOutliers}
-        withoutOutliers={sensitivity.withoutOutliers}
-      />
+      {assumptionsOpen && (
+        <Suspense fallback={null}>
+          <AssumptionsDrawer
+            open={assumptionsOpen}
+            onClose={() => setAssumptionsOpen(false)}
+            fxRates={fxRates}
+            onApplyFxRates={setFxRates}
+            asOfDate={filters.asOfDate}
+            onChangeAsOfDate={(d) => handleFilterChange('asOfDate', d)}
+            excludeOutliers10x={filters.excludeOutliers10x}
+            onToggleOutliers={(ex) => handleFilterChange('excludeOutliers10x', ex)}
+            withOutliers={sensitivity.withOutliers}
+            withoutOutliers={sensitivity.withoutOutliers}
+          />
+        </Suspense>
+      )}
     </AppShell>
   );
 }

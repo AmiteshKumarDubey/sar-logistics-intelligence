@@ -12,6 +12,7 @@ import {
 import { ArrowUpDown, Trophy } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatInrAxis, formatInrCompact, formatInrExact, formatNumber, formatPercent } from '@/lib/format';
+import { pluralize } from '@/lib/insights';
 import type { DimensionMetrics } from '@/types/shipment';
 
 interface SalespersonRankingProps {
@@ -42,7 +43,7 @@ export function SalespersonRanking({
             Salesperson Performance Ranking
           </CardTitle>
           <CardDescription>
-            {metrics.length} canonical salespeople (Mumbai aliases consolidated from 8 → 2)
+            {pluralize(metrics.length, 'canonical salesperson', 'canonical salespeople')} (Mumbai aliases consolidated from 8 → 2)
           </CardDescription>
         </div>
 

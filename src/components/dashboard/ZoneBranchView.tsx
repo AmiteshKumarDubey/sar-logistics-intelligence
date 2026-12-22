@@ -12,6 +12,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { formatInrAxis, formatInrCompact, formatInrExact, formatNumber, formatPercent } from '@/lib/format';
+import { pluralize } from '@/lib/insights';
 import type { DimensionMetrics } from '@/types/shipment';
 
 interface ZoneBranchViewProps {
@@ -42,7 +43,7 @@ export function ZoneBranchView({ zoneMetrics, branchMetrics }: ZoneBranchViewPro
             <CardTitle>Zone Performance</CardTitle>
             <CardDescription>Revenue, Gross Profit & job share across zones</CardDescription>
           </div>
-          <Badge variant="outline">{zoneMetrics.length} zones</Badge>
+          <Badge variant="outline">{pluralize(zoneMetrics.length, 'zone')}</Badge>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="h-56 w-full">

@@ -98,6 +98,22 @@ CREATE POLICY enquiries_owner_update ON enquiries
 
 ---
 
+## Key Decisions & Trade-offs
+- **Python stdlib ETL over `pandas`/`openpyxl`:** Zero extra Python dependencies, deterministic execution, and direct inspection of raw `.xlsx` XML date styles (`mm/dd/yyyy`, `m/d/yyyy`) that higher-level loaders silently hide.
+- **Exact `Decimal` (ETL) + scaled `BigInt` (frontend):** Avoids floating-point drift and eliminates the ₹0.05–₹0.07 cumulative discrepancy from summing pre-rounded INR fields.
+- **Non-destructive outlier & date handling:** Neither the `9` suspected 10× outliers (`revenue/cost > 2.0` or `cost/revenue > 2.0`) nor the `10` non-zero cancelled shipments are silently altered or dropped; unresolved ambiguous Excel serial dates remain `null` with preserved raw strings and candidate lists.
+- **Static Vite SPA + derived JSON:** Simple, fast public deployment with no backend server to maintain. Trade-off: the derived `dataset` chunk is `~1.30 MB` raw (`~106 kB` gzip) and is client-side.
+- **Data minimization (not full anonymization):** Raw `.xlsx`/`.csv` files stay strictly gitignored and raw customer names are replaced with codes (`CUST-001`–`CUST-080`). However, **pseudonymization does not guarantee confidentiality** because shipment-level job numbers, lanes, branches, dates, and monetary values are still bundled in the static frontend. A production deployment must keep shipment records behind an authenticated backend API.
+
+## What I'd Do With Another Week
+- Request the original un-imported CSV from source systems to resolve all `33` ambiguous date records (`15` booking, `18` payment) and verify inferred swap patterns.
+- Attach actual booking-date FX spot rates (RBI/ECB historical feed) instead of fixed indicative reporting rates.
+- Replace static JSON + `LocalStorage` with a FastAPI + PostgreSQL (or Supabase) backend implementing SSO, RLS ownership policies, and audit logging.
+- Add exportable CSV/PDF views for zonal review meetings and branch remediation packets.
+- Add Playwright end-to-end tests covering interactive filter cross-checks, modal accessibility, and responsive breakpoints.
+
+---
+
 ## Documentation
 - [docs/specification.md](docs/specification.md) — requirements, architecture, and phased plan
 - [docs/data-audit.md](docs/data-audit.md) — full dataset audit and Phase 2 reconciliation

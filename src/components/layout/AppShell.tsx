@@ -45,19 +45,21 @@ export function AppShell({
 }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const isCrm = activePage === 'enquiries';
+
   const pageTitle =
     activePage === 'overview'
       ? 'Sales & Operations Overview'
       : activePage === 'data-quality'
         ? 'Data Quality Report'
-        : 'Enquiry Tracker (CRM)';
+        : 'Enquiry Tracker';
 
   const pageSubtitle =
     activePage === 'overview'
       ? 'Executive snapshot on audited shipment records (Sep–Nov 2026)'
       : activePage === 'data-quality'
         ? 'Audit findings, reconciliation & branch remediation'
-        : 'Persistent salesperson enquiry pipeline & follow-ups';
+        : 'Manage new freight enquiries, stages & daily follow-ups';
 
   const handleSelect = (page: AppPage) => {
     onNavigate(page);
@@ -149,16 +151,29 @@ export function AppShell({
         </nav>
 
         <div className="border-t border-white/10 p-4">
-          <div className="rounded-lg bg-white/6 p-3 text-[11px] leading-relaxed text-slate-300 ring-1 ring-white/8">
-            <div className="font-semibold text-white">Source Governance</div>
-            <p className="mt-1 text-slate-300/85">
-              1,500 unique jobs derived from raw workbook via Python ETL. Customer names pseudonymized (CUST-001–CUST-080).
-            </p>
-            <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2 text-[10px] text-slate-300">
-              <span>As of {asOfDate}</span>
-              <span className="text-teal-300">Sep–Nov 2026</span>
+          {isCrm ? (
+            <div className="rounded-lg bg-white/6 p-3 text-[11px] leading-relaxed text-slate-300 ring-1 ring-white/8">
+              <div className="font-semibold text-white">CRM Storage Notice</div>
+              <p className="mt-1 text-slate-300/85">
+                Enquiries persist in this browser via LocalStorage. Follow-ups use your local calendar date.
+              </p>
+              <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2 text-[10px] text-slate-300">
+                <span>Prototype</span>
+                <span className="text-teal-300">No backend auth</span>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="rounded-lg bg-white/6 p-3 text-[11px] leading-relaxed text-slate-300 ring-1 ring-white/8">
+              <div className="font-semibold text-white">Source Governance</div>
+              <p className="mt-1 text-slate-300/85">
+                1,500 unique jobs derived from raw workbook via Python ETL. Customer names pseudonymized (CUST-001–CUST-080).
+              </p>
+              <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2 text-[10px] text-slate-300">
+                <span>As of {asOfDate}</span>
+                <span className="text-teal-300">Sep–Nov 2026</span>
+              </div>
+            </div>
+          )}
         </div>
       </aside>
 
@@ -183,18 +198,20 @@ export function AppShell({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="navy" className="hidden sm:inline-flex">
-              As of {asOfDate}
-            </Badge>
-            <Badge variant="outline" className="hidden md:inline-flex tabular-nums">
-              USD ₹{fxRates.USD.toFixed(2)} · AED ₹{fxRates.AED.toFixed(2)}
-            </Badge>
-            <Button variant="outline" size="sm" onClick={onOpenAssumptions}>
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              Assumptions & FX
-            </Button>
-          </div>
+          {!isCrm && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="navy" className="hidden sm:inline-flex">
+                As of {asOfDate}
+              </Badge>
+              <Badge variant="outline" className="hidden md:inline-flex tabular-nums">
+                USD ₹{fxRates.USD.toFixed(2)} · AED ₹{fxRates.AED.toFixed(2)}
+              </Badge>
+              <Button variant="outline" size="sm" onClick={onOpenAssumptions}>
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                Assumptions &amp; FX
+              </Button>
+            </div>
+          )}
         </header>
 
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">

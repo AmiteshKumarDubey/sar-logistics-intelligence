@@ -149,8 +149,31 @@ export function DataQualityPage({
         </Button>
       </div>
 
+      {/* Quick-jump section navigation */}
+      <nav
+        aria-label="Data quality sections"
+        className="flex flex-wrap items-center gap-1.5"
+      >
+        {[
+          { id: 'dq-summary', label: 'Summary' },
+          { id: 'dq-reconciliation', label: 'Reconciliation' },
+          { id: 'dq-issues', label: 'Issues Catalog' },
+          { id: 'dq-anomalies', label: '10× Anomalies' },
+          { id: 'dq-actions', label: 'Remediation' },
+          { id: 'dq-governance', label: 'Governance' },
+        ].map((sec) => (
+          <a
+            key={sec.id}
+            href={`#${sec.id}`}
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:border-[#0f2942]/30 hover:text-[#0f2942] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f2942]/30"
+          >
+            {sec.label}
+          </a>
+        ))}
+      </nav>
+
       {/* 1. Data Quality Summary Cards */}
-      <section aria-label="Data quality summary metrics" className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <section id="dq-summary" aria-label="Data quality summary metrics" className="scroll-mt-20 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <Card className="p-4">
           <div className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
             Raw Records
@@ -232,7 +255,7 @@ export function DataQualityPage({
       </p>
 
       {/* 2. Financial Reconciliation (Consolidated INR + Currency-Separated) */}
-      <Card>
+      <Card id="dq-reconciliation" className="scroll-mt-20">
         <CardHeader className="flex-row flex-wrap items-start justify-between gap-2 space-y-0">
           <div>
             <CardTitle className="flex items-center gap-1.5">
@@ -248,17 +271,17 @@ export function DataQualityPage({
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="overflow-x-auto rounded-lg border border-slate-200/80">
-            <table className="w-full min-w-[960px] text-xs tabular-nums">
+            <table className="w-full min-w-[1060px] text-xs tabular-nums">
               <thead className="border-b border-slate-200 bg-slate-50 text-[10px] font-semibold text-slate-500 uppercase">
                 <tr>
-                  <th className="px-3 py-2.5 text-left">Reconciliation Stage</th>
-                  <th className="px-2.5 py-2.5 text-right">Records</th>
-                  <th className="px-2.5 py-2.5 text-right">Revenue (INR)</th>
-                  <th className="px-2.5 py-2.5 text-right">Δ Rev (INR)</th>
-                  <th className="px-2.5 py-2.5 text-right">Cost (INR)</th>
-                  <th className="px-2.5 py-2.5 text-right">GP (INR)</th>
-                  <th className="px-2.5 py-2.5 text-right">GP %</th>
-                  <th className="px-3 py-2.5 text-right">Δ GP (INR)</th>
+                  <th className="px-3 py-2.5 text-left whitespace-nowrap">Reconciliation Stage</th>
+                  <th className="px-2.5 py-2.5 text-right whitespace-nowrap">Records</th>
+                  <th className="px-2.5 py-2.5 text-right whitespace-nowrap">Revenue (INR)</th>
+                  <th className="px-2.5 py-2.5 text-right whitespace-nowrap">Δ Rev (INR)</th>
+                  <th className="px-2.5 py-2.5 text-right whitespace-nowrap">Cost (INR)</th>
+                  <th className="px-2.5 py-2.5 text-right whitespace-nowrap">GP (INR)</th>
+                  <th className="px-2.5 py-2.5 text-right whitespace-nowrap">GP %</th>
+                  <th className="px-3 py-2.5 text-right whitespace-nowrap">Δ GP (INR)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -267,13 +290,13 @@ export function DataQualityPage({
                     <div className="font-semibold text-slate-900">Raw Source Records</div>
                     <div className="text-[10px] text-slate-500">All workbook rows incl. duplicates &amp; cancelled</div>
                   </td>
-                  <td className="px-2.5 py-2.5 text-right">{formatNumber(reconciliation.raw.jobs)}</td>
-                  <td className="px-2.5 py-2.5 text-right font-medium">{formatInrExact(reconciliation.raw.revenueInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right text-slate-400">—</td>
-                  <td className="px-2.5 py-2.5 text-right text-slate-600">{formatInrExact(reconciliation.raw.costInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right font-medium text-teal-700">{formatInrExact(reconciliation.raw.grossProfitInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right">{formatPercent(reconciliation.raw.gpPct)}</td>
-                  <td className="px-3 py-2.5 text-right text-slate-400">—</td>
+                  <td className="px-2.5 py-2.5 text-right whitespace-nowrap">{formatNumber(reconciliation.raw.jobs)}</td>
+                  <td className="px-2.5 py-2.5 text-right font-medium whitespace-nowrap">{formatInrExact(reconciliation.raw.revenueInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right text-slate-400 whitespace-nowrap">—</td>
+                  <td className="px-2.5 py-2.5 text-right text-slate-600 whitespace-nowrap">{formatInrExact(reconciliation.raw.costInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right font-medium text-teal-700 whitespace-nowrap">{formatInrExact(reconciliation.raw.grossProfitInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right whitespace-nowrap">{formatPercent(reconciliation.raw.gpPct)}</td>
+                  <td className="px-3 py-2.5 text-right text-slate-400 whitespace-nowrap">—</td>
                 </tr>
 
                 <tr className="hover:bg-slate-50/70">
@@ -281,13 +304,13 @@ export function DataQualityPage({
                     <div className="font-semibold text-slate-900">Deduplicated Unique Jobs</div>
                     <div className="text-[10px] text-slate-500">After removing {reconciliation.duplicatesRemoved.jobs} exact duplicate rows</div>
                   </td>
-                  <td className="px-2.5 py-2.5 text-right">{formatNumber(reconciliation.deduplicated.jobs)}</td>
-                  <td className="px-2.5 py-2.5 text-right font-medium">{formatInrExact(reconciliation.deduplicated.revenueInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right font-medium text-slate-700">{formatDelta(reconciliation.deltas.dedupVsRawRevenueInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right text-slate-600">{formatInrExact(reconciliation.deduplicated.costInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right font-medium text-teal-700">{formatInrExact(reconciliation.deduplicated.grossProfitInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right">{formatPercent(reconciliation.deduplicated.gpPct)}</td>
-                  <td className="px-3 py-2.5 text-right font-medium text-slate-700">{formatDelta(reconciliation.deltas.dedupVsRawGpInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right whitespace-nowrap">{formatNumber(reconciliation.deduplicated.jobs)}</td>
+                  <td className="px-2.5 py-2.5 text-right font-medium whitespace-nowrap">{formatInrExact(reconciliation.deduplicated.revenueInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right font-medium text-slate-700 whitespace-nowrap">{formatDelta(reconciliation.deltas.dedupVsRawRevenueInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right text-slate-600 whitespace-nowrap">{formatInrExact(reconciliation.deduplicated.costInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right font-medium text-teal-700 whitespace-nowrap">{formatInrExact(reconciliation.deduplicated.grossProfitInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right whitespace-nowrap">{formatPercent(reconciliation.deduplicated.gpPct)}</td>
+                  <td className="px-3 py-2.5 text-right font-medium text-slate-700 whitespace-nowrap">{formatDelta(reconciliation.deltas.dedupVsRawGpInr)}</td>
                 </tr>
 
                 <tr className="bg-teal-50/40 hover:bg-teal-50/70">
@@ -295,32 +318,32 @@ export function DataQualityPage({
                     <div className="font-semibold text-slate-900">Active Business Scope</div>
                     <div className="text-[10px] text-slate-600">Booked, In transit &amp; Delivered (excl. {reconciliation.cancelledExcluded.jobs} cancelled)</div>
                   </td>
-                  <td className="px-2.5 py-2.5 text-right font-semibold">{formatNumber(reconciliation.active.jobs)}</td>
-                  <td className="px-2.5 py-2.5 text-right font-semibold text-slate-900">{formatInrExact(reconciliation.active.revenueInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right font-medium text-slate-700">{formatDelta(reconciliation.deltas.activeVsDedupRevenueInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right text-slate-700">{formatInrExact(reconciliation.active.costInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right font-semibold text-teal-800">{formatInrExact(reconciliation.active.grossProfitInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right font-semibold">{formatPercent(reconciliation.active.gpPct)}</td>
-                  <td className="px-3 py-2.5 text-right font-medium text-slate-700">{formatDelta(reconciliation.deltas.activeVsDedupGpInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right font-semibold whitespace-nowrap">{formatNumber(reconciliation.active.jobs)}</td>
+                  <td className="px-2.5 py-2.5 text-right font-semibold text-slate-900 whitespace-nowrap">{formatInrExact(reconciliation.active.revenueInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right font-medium text-slate-700 whitespace-nowrap">{formatDelta(reconciliation.deltas.activeVsDedupRevenueInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right text-slate-700 whitespace-nowrap">{formatInrExact(reconciliation.active.costInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right font-semibold text-teal-800 whitespace-nowrap">{formatInrExact(reconciliation.active.grossProfitInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right font-semibold whitespace-nowrap">{formatPercent(reconciliation.active.gpPct)}</td>
+                  <td className="px-3 py-2.5 text-right font-medium text-slate-700 whitespace-nowrap">{formatDelta(reconciliation.deltas.activeVsDedupGpInr)}</td>
                 </tr>
 
                 <tr className="bg-amber-50/40 hover:bg-amber-50/70">
                   <td className="px-3 py-2.5">
-                    <div className="flex items-center gap-1.5 font-medium text-amber-950">
-                      Sensitivity Only (Excl. 10× Outliers)
+                    <div className="flex flex-wrap items-center gap-1.5 font-medium text-amber-950">
+                      <span>Sensitivity Only (Excl. 10× Outliers)</span>
                       <Badge variant="amber">Hypothetical</Badge>
                     </div>
                     <div className="text-[10px] text-amber-900/80">
                       Not an accounting correction — shown only to quantify outlier impact
                     </div>
                   </td>
-                  <td className="px-2.5 py-2.5 text-right">{formatNumber(reconciliation.sensitivityWithoutOutliers.jobs)}</td>
-                  <td className="px-2.5 py-2.5 text-right">{formatInrExact(reconciliation.sensitivityWithoutOutliers.revenueInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right font-medium text-amber-900">{formatDelta(reconciliation.deltas.exclOutliersVsActiveRevenueInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right text-slate-600">{formatInrExact(reconciliation.sensitivityWithoutOutliers.costInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right font-medium text-teal-800">{formatInrExact(reconciliation.sensitivityWithoutOutliers.grossProfitInr)}</td>
-                  <td className="px-2.5 py-2.5 text-right">{formatPercent(reconciliation.sensitivityWithoutOutliers.gpPct)}</td>
-                  <td className="px-3 py-2.5 text-right font-medium text-amber-900">{formatDelta(reconciliation.deltas.exclOutliersVsActiveGpInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right whitespace-nowrap">{formatNumber(reconciliation.sensitivityWithoutOutliers.jobs)}</td>
+                  <td className="px-2.5 py-2.5 text-right whitespace-nowrap">{formatInrExact(reconciliation.sensitivityWithoutOutliers.revenueInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right font-medium text-amber-900 whitespace-nowrap">{formatDelta(reconciliation.deltas.exclOutliersVsActiveRevenueInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right text-slate-600 whitespace-nowrap">{formatInrExact(reconciliation.sensitivityWithoutOutliers.costInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right font-medium text-teal-800 whitespace-nowrap">{formatInrExact(reconciliation.sensitivityWithoutOutliers.grossProfitInr)}</td>
+                  <td className="px-2.5 py-2.5 text-right whitespace-nowrap">{formatPercent(reconciliation.sensitivityWithoutOutliers.gpPct)}</td>
+                  <td className="px-3 py-2.5 text-right font-medium text-amber-900 whitespace-nowrap">{formatDelta(reconciliation.deltas.exclOutliersVsActiveGpInr)}</td>
                 </tr>
               </tbody>
             </table>
@@ -345,34 +368,36 @@ export function DataQualityPage({
                       <span className="text-xs font-semibold text-slate-900">{cur} Native</span>
                       <Badge variant="outline">FX: ×{fxRates[cur].toFixed(cur === 'INR' ? 0 : 2)}</Badge>
                     </div>
-                    <table className="w-full text-[11px] tabular-nums">
-                      <thead className="border-b border-slate-100 text-[9px] font-semibold text-slate-500 uppercase">
-                        <tr>
-                          <th className="px-2.5 py-1.5 text-left">Stage</th>
-                          <th className="px-2 py-1.5 text-right">Jobs</th>
-                          <th className="px-2 py-1.5 text-right">Revenue</th>
-                          <th className="px-2.5 py-1.5 text-right">GP (%)</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 bg-white">
-                        {[
-                          { label: 'Raw', row: rawC },
-                          { label: 'Dedup', row: dedupC },
-                          { label: 'Active', row: activeC },
-                        ].map(({ label, row }) => (
-                          <tr key={label}>
-                            <td className="px-2.5 py-1.5 font-medium text-slate-700">{label}</td>
-                            <td className="px-2 py-1.5 text-right text-slate-600">{row?.jobs ?? 0}</td>
-                            <td className="px-2 py-1.5 text-right text-slate-900">
-                              {row ? formatNativeCurrency(row.revenue, cur) : '—'}
-                            </td>
-                            <td className="px-2.5 py-1.5 text-right text-teal-700">
-                              {row ? `${formatNativeCurrency(row.grossProfit, cur)} (${formatPercent(row.gpPct, 1)})` : '—'}
-                            </td>
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[300px] text-[11px] tabular-nums">
+                        <thead className="border-b border-slate-100 text-[9px] font-semibold text-slate-500 uppercase">
+                          <tr>
+                            <th className="px-2.5 py-1.5 text-left whitespace-nowrap">Stage</th>
+                            <th className="px-2 py-1.5 text-right whitespace-nowrap">Jobs</th>
+                            <th className="px-2 py-1.5 text-right whitespace-nowrap">Revenue</th>
+                            <th className="px-2.5 py-1.5 text-right whitespace-nowrap">GP (%)</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 bg-white">
+                          {[
+                            { label: 'Raw', row: rawC },
+                            { label: 'Dedup', row: dedupC },
+                            { label: 'Active', row: activeC },
+                          ].map(({ label, row }) => (
+                            <tr key={label}>
+                              <td className="px-2.5 py-1.5 font-medium text-slate-700 whitespace-nowrap">{label}</td>
+                              <td className="px-2 py-1.5 text-right text-slate-600 whitespace-nowrap">{row?.jobs ?? 0}</td>
+                              <td className="px-2 py-1.5 text-right text-slate-900 whitespace-nowrap">
+                                {row ? formatNativeCurrency(row.revenue, cur) : '—'}
+                              </td>
+                              <td className="px-2.5 py-1.5 text-right text-teal-700 whitespace-nowrap">
+                                {row ? `${formatNativeCurrency(row.grossProfit, cur)} (${formatPercent(row.gpPct, 1)})` : '—'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 );
               })}
@@ -382,7 +407,7 @@ export function DataQualityPage({
       </Card>
 
       {/* 3. Data Issues Catalog */}
-      <Card>
+      <Card id="dq-issues" className="scroll-mt-20">
         <CardHeader className="space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
@@ -490,7 +515,7 @@ export function DataQualityPage({
       </Card>
 
       {/* 4. Financial Anomaly Analysis (All 9 Suspected 10x Outliers) */}
-      <Card>
+      <Card id="dq-anomalies" className="scroll-mt-20">
         <CardHeader className="flex-row flex-wrap items-start justify-between gap-2 space-y-0">
           <div>
             <CardTitle className="flex items-center gap-1.5">
@@ -570,19 +595,19 @@ export function DataQualityPage({
                           {isRevTypo ? '10× Rev' : '10× Cost'} · {o.ratioLabel}
                         </Badge>
                       </td>
-                      <td className="px-2.5 py-2 text-right text-slate-600">
+                      <td className="px-2.5 py-2 text-right text-slate-600 whitespace-nowrap">
                         {formatNativeCurrency(s.revenue, s.currency)} ({s.currency})
                       </td>
-                      <td className="px-2.5 py-2 text-right text-slate-600">
+                      <td className="px-2.5 py-2 text-right text-slate-600 whitespace-nowrap">
                         {formatNativeCurrency(s.cost, s.currency)} ({s.currency})
                       </td>
-                      <td className="px-2.5 py-2 text-right font-medium text-slate-900">
+                      <td className="px-2.5 py-2 text-right font-medium text-slate-900 whitespace-nowrap">
                         {formatInrExact(o.revenueInr)}
                       </td>
-                      <td className={`px-2.5 py-2 text-right font-medium ${o.grossProfitInr < 0 ? 'text-rose-700' : 'text-teal-700'}`}>
+                      <td className={`px-2.5 py-2 text-right font-medium whitespace-nowrap ${o.grossProfitInr < 0 ? 'text-rose-700' : 'text-teal-700'}`}>
                         {formatInrExact(o.grossProfitInr)}
                       </td>
-                      <td className={`px-3 py-2 text-right font-semibold ${o.gpPct !== null && o.gpPct < 0 ? 'text-rose-700' : 'text-slate-800'}`}>
+                      <td className={`px-3 py-2 text-right font-semibold whitespace-nowrap ${o.gpPct !== null && o.gpPct < 0 ? 'text-rose-700' : 'text-slate-800'}`}>
                         {formatPercent(o.gpPct)}
                       </td>
                     </tr>
@@ -595,7 +620,7 @@ export function DataQualityPage({
       </Card>
 
       {/* 5. Branch-Level Action Items */}
-      <Card>
+      <Card id="dq-actions" className="scroll-mt-20">
         <CardHeader>
           <CardTitle className="flex items-center gap-1.5">
             <ClipboardCheck className="h-4 w-4 text-[#0f2942]" />
@@ -652,7 +677,7 @@ export function DataQualityPage({
       </Card>
 
       {/* 6. Data Governance & Assumptions */}
-      <Card>
+      <Card id="dq-governance" className="scroll-mt-20">
         <CardHeader>
           <CardTitle className="flex items-center gap-1.5">
             <FileWarning className="h-4 w-4 text-slate-700" />
@@ -683,7 +708,7 @@ export function DataQualityPage({
               },
               {
                 title: 'Customer Pseudonymization',
-                body: `All ${auditSummary.meta.uniqueCustomerCount} unique customer names are mapped to deterministic codes (CUST-001 to CUST-080). Zero real customer names are bundled into deployed JSON.`,
+                body: `All ${auditSummary.meta.uniqueCustomerCount} customer names are mapped to codes (CUST-001 to CUST-080) to avoid shipping raw names in the static bundle. Note: pseudonymization alone does not guarantee confidentiality because job numbers, lanes, dates, and financial amounts remain present.`,
               },
               {
                 title: 'Source Workbook Preservation',

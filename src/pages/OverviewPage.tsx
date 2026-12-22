@@ -1,5 +1,14 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, ArrowRight, Clock, FileWarning, Info, SlidersHorizontal, TrendingDown } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Clock,
+  FileWarning,
+  Info,
+  Lightbulb,
+  SlidersHorizontal,
+  TrendingDown,
+} from 'lucide-react';
 import { FilterBar } from '@/components/dashboard/FilterBar';
 import { KpiCards } from '@/components/dashboard/KpiCards';
 import { ZoneBranchView } from '@/components/dashboard/ZoneBranchView';
@@ -21,6 +30,7 @@ import {
   getFilterOptions,
 } from '@/lib/analytics';
 import { formatInrCompact, formatPercent } from '@/lib/format';
+import { deriveOverviewInsights, pluralize } from '@/lib/insights';
 import type {
   DashboardFilters,
   ExceptionCategory,
@@ -104,6 +114,20 @@ export function OverviewPage({
     [filtered]
   );
 
+  const insights = useMemo(
+    () =>
+      deriveOverviewInsights(
+        kpis,
+        zoneMetrics,
+        branchMetrics,
+        salespersonMetrics,
+        filters.asOfDate
+      ),
+    [kpis, zoneMetrics, branchMetrics, salespersonMetrics, filters.asOfDate]
+  );
+
+  const outlierCount = withOutliersKpis.outlier10xCount;
+
   const hasActiveCustomFilters =
     filters.month !== DEFAULT_FILTERS.month ||
     filters.zone !== DEFAULT_FILTERS.zone ||
@@ -125,9 +149,15 @@ export function OverviewPage({
   return (
     <div className="space-y-5">
       {/* Compact Data-Trust & Outlier Awareness Ribbon */}
-      <div className="flex flex-col gap-3 rounded-xl border border-amber-200/90 bg-amber-50/75 px-4 py-3 text-xs text-amber-950 md:flex-row md:items-center md:justify-between">
+      <div
+        className={`flex flex-col gap-3 rounded-xl border px-4 py-3 text-xs md:flex-row md:items-center md:justify-between ${
+          outlierCount === 0 || filters.excludeOutliers10x
+            ? 'border-slate-200 bg-white text-slate-800'
+            : 'border-amber-200/90 bg-amber-50/75 text-amber-950'
+        }`}
+      >
         <div className="flex items-start gap-2.5">
-          {filters.excludeOutliers10x ? (
+          {outlierCount === 0 || filters.excludeOutliers10x ? (
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" />
           ) : (
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
@@ -135,35 +165,49 @@ export function OverviewPage({
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-1.5 font-semibold">
               <span>
-                {filters.excludeOutliers10x
-                  ? `Sensitivity mode active: ${withOutliersKpis.outlier10xCount} suspected 10× outlier${withOutliersKpis.outlier10xCount === 1 ? '' : 's'} excluded`
-                  : `${withOutliersKpis.outlier10xCount} suspected 10× financial outlier${withOutliersKpis.outlier10xCount === 1 ? '' : 's'} included unmodified`}
+                {outlierCount === 0
+                  ? 'No suspected 10× financial outliers in current selection'
+                  : filters.excludeOutliers10x
+                    ? `Sensitivity mode active: ${pluralize(outlierCount, 'suspected 10× outlier')} excluded`
+                    : `${pluralize(outlierCount, 'suspected 10× financial outlier')} included unmodified`}
               </span>
-              <Badge variant="amber">
+              <Badge variant={outlierCount === 0 || filters.excludeOutliers10x ? 'navy' : 'amber'}>
                 Indicative FX: USD ₹{fxRates.USD.toFixed(2)} · AED ₹{fxRates.AED.toFixed(2)}
               </Badge>
               <Badge variant="outline" className="bg-white/80">
                 As of {filters.asOfDate}
               </Badge>
             </div>
-            <p className="text-[11px] leading-relaxed text-amber-900/85 tabular-nums">
-              Active scope: Booked, In transit & Delivered (Cancelled excluded by default).{' '}
-              With outliers: <strong>{formatInrCompact(withOutliersKpis.grossProfitInr)}</strong> GP (
-              {formatPercent(withOutliersKpis.gpPct)}) · Without outliers:{' '}
-              <strong>{formatInrCompact(withoutOutliersKpis.grossProfitInr)}</strong> GP (
-              {formatPercent(withoutOutliersKpis.gpPct)}).
+            <p
+              className={`text-[11px] leading-relaxed tabular-nums ${
+                outlierCount === 0 || filters.excludeOutliers10x
+                  ? 'text-slate-600'
+                  : 'text-amber-900/85'
+              }`}
+            >
+              Active scope: Booked, In transit &amp; Delivered (Cancelled excluded by default).
+              {outlierCount > 0 && (
+                <>
+                  {' '}With outliers: <strong>{formatInrCompact(withOutliersKpis.grossProfitInr)}</strong> GP (
+                  {formatPercent(withOutliersKpis.gpPct)}) · Without outliers:{' '}
+                  <strong>{formatInrCompact(withoutOutliersKpis.grossProfitInr)}</strong> GP (
+                  {formatPercent(withoutOutliersKpis.gpPct)}).
+                </>
+              )}
             </p>
           </div>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <Button
-            variant="amber"
-            size="sm"
-            onClick={() => onFilterChange('excludeOutliers10x', !filters.excludeOutliers10x)}
-          >
-            {filters.excludeOutliers10x ? 'Include 10× Outliers' : 'Exclude 10× Outliers'}
-          </Button>
+          {outlierCount > 0 && (
+            <Button
+              variant="amber"
+              size="sm"
+              onClick={() => onFilterChange('excludeOutliers10x', !filters.excludeOutliers10x)}
+            >
+              {filters.excludeOutliers10x ? 'Include 10× Outliers' : 'Exclude 10× Outliers'}
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
@@ -171,7 +215,7 @@ export function OverviewPage({
             onClick={onOpenAssumptions}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            FX & Snapshot
+            FX &amp; Snapshot
           </Button>
         </div>
       </div>
@@ -192,6 +236,34 @@ export function OverviewPage({
         excludeOutliers10x={filters.excludeOutliers10x}
         asOfDate={filters.asOfDate}
       />
+
+      {/* Dynamic Executive Highlights */}
+      {insights.length > 0 && (
+        <section
+          aria-label="Key business insights"
+          className="rounded-xl border border-slate-200/90 bg-white p-4"
+        >
+          <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+            <Lightbulb className="h-3.5 w-3.5 text-teal-700" />
+            Key Insights from Current Selection
+          </div>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+            {insights.map((ins) => (
+              <div
+                key={ins.id}
+                className="rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2.5"
+              >
+                <div className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+                  {ins.label}
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-700 tabular-nums">
+                  {ins.message}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Compact Actionable Exception Summary */}
       <section
