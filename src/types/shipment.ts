@@ -156,6 +156,31 @@ export interface ExceptionRow {
   primarySeverity: 'critical' | 'warning' | 'info';
 }
 
+export interface DroppedDuplicateRow {
+  jobNo: string;
+  currency: Currency;
+  revenue: number;
+  cost: number;
+  status: ShipmentStatus;
+}
+
+export interface CurrencyBreakdownRow {
+  jobs: number;
+  revenue: number;
+  cost: number;
+  grossProfit: number;
+  gpPct: number | null;
+}
+
+export interface ReconciliationStage {
+  jobs: number;
+  revenueInr: number;
+  costInr: number;
+  grossProfitInr: number;
+  gpPct: number | null;
+  byCurrency?: Partial<Record<Currency, CurrencyBreakdownRow>>;
+}
+
 export interface AuditSummary {
   meta: {
     generatedAt: string;
@@ -179,19 +204,26 @@ export interface AuditSummary {
     datePolicy: string;
   };
   reconciliation: {
-    raw: { jobs: number; revenueInr: number; costInr: number; grossProfitInr: number; gpPct: number };
-    deduplicated: { jobs: number; revenueInr: number; costInr: number; grossProfitInr: number; gpPct: number };
-    cancelledExcluded: { jobs: number; revenueInr: number; costInr: number; grossProfitInr: number; gpPct: number };
-    active: { jobs: number; revenueInr: number; costInr: number; grossProfitInr: number; gpPct: number };
-    sensitivityActiveExcl10xOutliers: { jobs: number; revenueInr: number; costInr: number; grossProfitInr: number; gpPct: number };
-    outliers10xOnly: { jobs: number; revenueInr: number; costInr: number; grossProfitInr: number; gpPct: number };
+    raw: ReconciliationStage;
+    deduplicated: ReconciliationStage;
+    cancelledExcluded: ReconciliationStage;
+    cancelledNonZeroOnly: ReconciliationStage;
+    active: ReconciliationStage;
+    sensitivityActiveExcl10xOutliers: ReconciliationStage;
+    outliers10xOnly: ReconciliationStage;
   };
   dateQuality: {
+    fieldResolutionCounts: {
+      bookingDate: Record<string, number>;
+      invoiceDate: Record<string, number>;
+      paymentDate: Record<string, number>;
+    };
     activeExcludedFromMonthFilter: number;
     defaultSnapshot: {
       asOfDate: string;
       paidJobsEligible: number;
       avgPaymentDays: number;
+      medianPaymentDays?: number;
       unpaidJobsEligible: number;
       unpaidOver60DaysCount: number;
       excludedFromAvgPaymentDays: { ambiguousDates: number; invalidChronology: number };
@@ -203,8 +235,14 @@ export interface AuditSummary {
     };
   };
   issues: {
-    exactDuplicatesDropped: { count: number; conflictingDuplicates: number };
+    exactDuplicatesDropped: {
+      count: number;
+      conflictingDuplicates: number;
+      examples: string[];
+      allDropped: DroppedDuplicateRow[];
+    };
     flagCountsDedup: Record<string, number>;
+    flagExamplesDedup: Record<string, string[]>;
   };
 }
 

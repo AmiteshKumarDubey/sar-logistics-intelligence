@@ -31,7 +31,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'overview', label: 'Overview', icon: BarChart3 },
-  { id: 'data-quality', label: 'Data Quality', icon: ShieldCheck, badge: 'Soon' },
+  { id: 'data-quality', label: 'Data Quality', icon: ShieldCheck },
   { id: 'enquiries', label: 'Enquiry Tracker', icon: ClipboardList, badge: 'Soon' },
 ];
 

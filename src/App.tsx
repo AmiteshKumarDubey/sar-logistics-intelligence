@@ -1,17 +1,26 @@
 import { useMemo, useState } from 'react';
 import rawShipments from '@/data/shipments.json';
+import rawAuditSummary from '@/data/audit_summary.json';
 import { AppShell } from '@/components/layout/AppShell';
 import { AssumptionsDrawer } from '@/components/dashboard/AssumptionsDrawer';
 import { OverviewPage } from '@/pages/OverviewPage';
+import { DataQualityPage } from '@/pages/DataQualityPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import {
   computeSensitivityComparison,
   DEFAULT_FILTERS,
   DEFAULT_FX_RATES,
 } from '@/lib/analytics';
-import type { AppPage, DashboardFilters, FxRates, Shipment } from '@/types/shipment';
+import type {
+  AppPage,
+  AuditSummary,
+  DashboardFilters,
+  FxRates,
+  Shipment,
+} from '@/types/shipment';
 
 const SHIPMENTS = rawShipments as Shipment[];
+const AUDIT_SUMMARY = rawAuditSummary as AuditSummary;
 
 export function App() {
   const [activePage, setActivePage] = useState<AppPage>('overview');
@@ -57,6 +66,14 @@ export function App() {
           onOpenAssumptions={() => setAssumptionsOpen(true)}
           withOutliersKpis={sensitivity.withOutliers}
           withoutOutliersKpis={sensitivity.withoutOutliers}
+        />
+      ) : activePage === 'data-quality' ? (
+        <DataQualityPage
+          shipments={SHIPMENTS}
+          auditSummary={AUDIT_SUMMARY}
+          fxRates={fxRates}
+          asOfDate={filters.asOfDate}
+          onOpenAssumptions={() => setAssumptionsOpen(true)}
         />
       ) : (
         <PlaceholderPage

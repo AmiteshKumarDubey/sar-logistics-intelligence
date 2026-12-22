@@ -225,6 +225,102 @@ Provide a complete implementation summary, test results, and instructions for st
   - **Production build (`npm run build`):** `tsc -b && vite build` passed cleanly (`1.45s`).
   - *Visual QA limitation:* Automated Chrome inspection could not connect because Chrome remote debugging (`DevToolsActivePort`) was not enabled in the local browser environment.
 
+### Prompt 4 — Phase 4: Data Quality Report Page (Part B)
+- **Date:** 2026-12-21
+- **Model / Tool:** Antigravity (Gemini Helium — Medium)
+- **Goal:** Replace the Data Quality placeholder with a complete, FX-synchronized Data Quality Report page driven dynamically from `shipments.json` and `audit_summary.json`, matching the existing executive dashboard design system, removing the `Soon` badge, and adding Vitest tests.
+- **Actual Prompt (verbatim):**
+```text
+Phase 3 is approved. Proceed with Phase 4: implement the complete Data Quality Report page required by Part B of the SAR Logistics assignment.
+
+Read docs/data-audit.md, docs/specification.md, src/data/audit_summary.json, the cleaned shipment records and existing analytics utilities.
+
+Replace the Data Quality placeholder with a fully functional page matching the existing professional enterprise dashboard design.
+
+**1. Data Quality Summary**
+
+Display:
+- 1,530 raw records.
+- 1,500 unique shipment jobs.
+- 30 exact duplicate records removed.
+- 1,385 active jobs.
+- Unresolved date ambiguities.
+- Suspected financial outliers.
+
+Use actual generated data rather than hardcoding values. Distinguish raw row counts, unique job counts and overlapping issue counts.
+
+**2. Financial Reconciliation**
+
+Create a clear before-and-after comparison covering raw records, deduplicated records and active business scope.
+
+Show total revenue, cost, gross profit, weighted GP percentage, changes in INR and number of records at each stage.
+
+Include currency-separated reconciliation for INR, USD and AED.
+
+Reuse the existing exact financial calculation logic. Either synchronize with the selected FX settings or clearly label a fixed baseline reconciliation using the approved indicative rates.
+
+Never directly sum mixed currencies.
+
+**3. Data Issues Report**
+
+Cover every issue identified in the original data audit.
+
+For each issue, provide:
+- Issue description.
+- Actual affected record count.
+- Representative job numbers.
+- Original and normalized values where available.
+- Handling classification: Fixed, Excluded, Flagged or Retained.
+- Explanation of the cleaning decision.
+- Impact on reporting.
+
+Differentiate inferred date corrections from unresolved date ambiguities, and confirmed data issues from legitimate business exceptions.
+
+**4. Financial Anomaly Analysis**
+
+Display all 9 suspected financial outliers with job number, branch, native currency values, INR values and GP percentage.
+
+Explain why the original values were retained.
+
+Show the financial sensitivity with and without these outliers without presenting hypothetical exclusions as corrected accounting totals.
+
+**5. Branch-Level Action Items**
+
+Create a practical remediation table showing which issues need to be sent back to branches, relevant example jobs, recommended action, suggested responsible team and priority.
+
+Cover ambiguous dates, incorrect salesperson aliases, branch-zone mismatches, suspicious financial amounts, missing invoices and nonzero cancelled shipments.
+
+Do not falsely mark these issues as resolved.
+
+**6. Data Governance and Assumptions**
+
+Explain:
+- Indicative currency exchange rates.
+- Cancellation policy.
+- Date normalization and unresolved ambiguities.
+- Financial rounding policy.
+- Customer pseudonymization.
+- Preservation of the original workbook.
+
+Keep the report concise, readable and useful for management. Reuse existing components and styling.
+
+Add appropriate tests, run all frontend and Python tests, and confirm the production build passes.
+
+Remove the Data Quality Soon badge once the page is complete.
+
+Update the AI log with the genuine Phase 4 prompt, results and any actual issues identified.
+
+Do not start the CRM or deploy the application yet. Provide an implementation summary and wait for my approval.
+```
+- **Outcome:**
+  - Extended `src/types/shipment.ts` with typed `AuditSummary` reconciliation/date-quality structures (`DroppedDuplicateRow`, `CurrencyBreakdownRow`, `ReconciliationStage`).
+  - Added pure dynamic helpers in `src/lib/dataQuality.ts` (`computeDynamicReconciliation`, `getFinancialOutliers`, `buildDataIssueCatalog`, `buildBranchRemediationItems`) reusing `src/lib/money.ts` (`BigInt` scaled arithmetic) so Raw/Deduplicated/Active/Sensitivity totals stay live-synchronized with the user's FX settings and never mix currencies.
+  - Built `src/pages/DataQualityPage.tsx`, wired it into `src/App.tsx`, and removed the `Soon` badge from Data Quality in `src/components/layout/AppShell.tsx`.
+  - Added `src/lib/dataQuality.test.ts` (**5 new tests**).
+  - **Vitest (`npm test`):** `18/18` passed (`75ms`).
+  - **Python ETL (`npm run test:py`):** `19/19` passed (`0.535s`).
+  - **Production build (`npm run build`):** `tsc -b && vite build` passed (`1.49s`).
+
 ---
 
 ## Places Where the AI Got Something Wrong (Honest Record)
