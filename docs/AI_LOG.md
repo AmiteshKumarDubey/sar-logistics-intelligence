@@ -321,6 +321,102 @@ Do not start the CRM or deploy the application yet. Provide an implementation su
   - **Python ETL (`npm run test:py`):** `19/19` passed (`0.535s`).
   - **Production build (`npm run build`):** `tsc -b && vite build` passed (`1.49s`).
 
+### Prompt 5 — Phase 5: CRM Enquiry Tracker (Part C)
+- **Date:** 2026-12-22
+- **Model / Tool:** Antigravity (Gemini Helium — Medium)
+- **Goal:** Implement the complete CRM Enquiry Tracker with Pipeline Board (`New`, `Quoted`, `Won`, `Lost`), Follow-ups (`Overdue`, `Due Today`, `Upcoming` using local calendar date), Table View, accessible Add/Edit/Detail modals, versioned `LocalStorage` persistence, honest empty state, production Postgres/RLS design in `README.md`, and Vitest tests.
+- **Actual Prompt (verbatim):**
+```text
+Phase 4 is approved. Proceed with Phase 5: implement the complete CRM Enquiry Tracker required by Part C of the SAR Logistics assignment.
+
+Preserve the existing Overview dashboard, Data Quality Report, financial calculations and shared application architecture.
+
+**1. CRM Dashboard**
+
+Create an original, premium and responsive enquiry management interface matching the existing navy, teal and white enterprise design.
+
+Display dynamic summary cards for:
+- Total enquiries
+- Open enquiries
+- Won enquiries
+- Due today
+- Overdue follow-ups
+
+Provide a clean pipeline board with four stages: New, Quoted, Won and Lost.
+
+Also provide a practical searchable and filterable table view.
+
+**2. Enquiry Form**
+
+Implement a functional Add Enquiry form with:
+- Customer name
+- Contact information
+- Freight mode (Air or Sea)
+- Origin
+- Destination
+- Expected volume
+- Appropriate volume unit (such as kg, CBM or TEU)
+- Follow-up date
+
+Generate a unique enquiry ID and creation timestamp automatically. Set the initial stage to New.
+
+Validate all required fields, valid dates and positive volumes. Provide accessible validation messages and confirmation feedback.
+
+**3. Enquiry Management**
+
+Allow users to:
+- Add and edit enquiries.
+- View enquiry details.
+- Move enquiries between New, Quoted, Won and Lost using accessible controls.
+- Search and filter enquiries by stage, mode and follow-up status.
+- Delete an enquiry only after confirmation.
+
+All counts and pipeline views must update immediately when records change.
+
+**4. Follow-up Management**
+
+Create separate views for overdue, due today and upcoming follow-ups.
+
+Use the current local calendar date, not the historical shipment dashboard reporting snapshot.
+
+Exclude Won and Lost enquiries from pending follow-ups. Allow users to reschedule follow-up dates.
+
+**5. Data Persistence**
+
+Use LocalStorage with a versioned storage key and typed data models.
+
+Ensure enquiries persist after page refresh and reopening the application.
+
+Handle invalid stored data and storage failures gracefully without falsely reporting successful saves.
+
+Start with an honest empty state rather than fabricated customer records. Optional demonstration data must be explicitly labeled and user-initiated.
+
+**6. Production Architecture**
+
+Document in README.md how this prototype would evolve into a production CRM using PostgreSQL or Supabase, authenticated salesperson accounts, server-enforced ownership-based authorization, row-level security and audit trails.
+
+Clearly explain that LocalStorage is suitable for this assignment prototype but does not provide real authentication, shared persistence or production-grade data security.
+
+**7. Testing and Completion**
+
+Create automated tests covering enquiry creation, validation, stage transitions, follow-up classification and LocalStorage persistence.
+
+Remove the Enquiry Tracker Soon badge once implemented.
+
+Run all frontend tests, Python tests and the production build.
+
+Update AI_LOG.md with the actual prompt and honest implementation results.
+
+Do not deploy yet. Provide the implementation summary and test results, then wait for my approval.
+```
+- **Outcome:**
+  - Created `src/types/enquiry.ts`, `src/lib/enquiry.ts` (validation, local-date follow-up classification, versioned `sar_logistics_enquiries_v1` LocalStorage with corrupt-JSON recovery and honest error reporting, user-initiated demo loader), `src/components/crm/EnquiryFormModal.tsx`, `src/components/crm/EnquiryDetailModal.tsx`, `src/pages/EnquiryTrackerPage.tsx`, and `src/lib/enquiry.test.ts` (**9 new tests**).
+  - Wired `EnquiryTrackerPage` into `src/App.tsx`, removed the `Soon` badge from **Enquiry Tracker** in `src/components/layout/AppShell.tsx`, and updated `README.md` with run steps and production PostgreSQL/Supabase RLS & audit-trail architecture.
+  - Caught and removed 1 unused TypeScript type import (`EnquiryMode`) in `EnquiryTrackerPage.tsx` during `tsc -b`.
+  - **Vitest (`npm test`):** `27/27` passed (`89ms` test runtime).
+  - **Python ETL (`npm run test:py`):** `19/19` passed (`0.530s`).
+  - **Production build (`npm run build`):** passed cleanly after fixing the unused import.
+
 ---
 
 ## Places Where the AI Got Something Wrong (Honest Record)

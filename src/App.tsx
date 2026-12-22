@@ -5,7 +5,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { AssumptionsDrawer } from '@/components/dashboard/AssumptionsDrawer';
 import { OverviewPage } from '@/pages/OverviewPage';
 import { DataQualityPage } from '@/pages/DataQualityPage';
-import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import { EnquiryTrackerPage } from '@/pages/EnquiryTrackerPage';
 import {
   computeSensitivityComparison,
   DEFAULT_FILTERS,
@@ -76,10 +76,7 @@ export function App() {
           onOpenAssumptions={() => setAssumptionsOpen(true)}
         />
       ) : (
-        <PlaceholderPage
-          page={activePage}
-          onBackToOverview={() => setActivePage('overview')}
-        />
+        <EnquiryTrackerPage />
       )}
 
       <AssumptionsDrawer
