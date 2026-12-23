@@ -28,7 +28,7 @@ Executive sales & operations analytics dashboard, auditable data-quality report,
 | Check | Command | Result |
 | --- | --- | --- |
 | Frontend tests (Vitest) | `npm test` | **31 / 31 passed** (4 test files: `analytics.test.ts` [13], `enquiry.test.ts` [9], `dataQuality.test.ts` [5], `insights.test.ts` [4]) |
-| Python ETL tests (`unittest`) | `npm run test:py` | **19 / 19 passed** (`tests/test_pipeline.py`) |
+| Python ETL tests (`unittest`) | `npm run test:py` | **19 / 19 passed** (13 unit tests standalone; 6 integration tests require `SAR_SHIPMENTS_WORKBOOK`) |
 | Type-check & production build | `npm run build` | Passed cleanly (`tsc -b && vite build`) |
 
 ---
@@ -67,8 +67,11 @@ npm run dev
 # Run frontend tests (Vitest)
 npm test
 
-# Run Python ETL unit & reconciliation tests
+# Run Python ETL tests (13 unit tests run standalone; 6 integration tests require the raw workbook)
 npm run test:py
+
+# Run all 19 Python tests with the original assignment workbook (kept gitignored)
+SAR_SHIPMENTS_WORKBOOK=/path/to/shipments.xlsx python3 -m unittest discover -s tests -v
 
 # Type-check and build production bundle
 npm run build

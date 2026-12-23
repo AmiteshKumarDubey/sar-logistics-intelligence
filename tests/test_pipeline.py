@@ -9,6 +9,7 @@ Run with:
 from __future__ import annotations
 
 import json
+import os
 import sys
 import unittest
 from datetime import date
@@ -21,9 +22,10 @@ sys.path.insert(0, str(REPO_ROOT / "pipeline"))
 import clean_shipments as cs  # noqa: E402
 
 WORKBOOK_PATH = Path(
-    "/Users/amiteshkumardubey/.gemini/antigravity/brain/"
-    "78442c3a-5aab-4827-b16b-632c02c30fac/.user_uploaded/"
-    "media_1797847367790_dbb82c2d.xlsx"
+    os.environ.get(
+        "SAR_SHIPMENTS_WORKBOOK",
+        str(REPO_ROOT / "data" / "raw" / "shipments.xlsx"),
+    )
 )
 EXPECTED_SOURCE_SHA256 = "3fd434d52e358cff3a696113078cfe03c1b450953e430255f091979ac3bcaef9"
 
