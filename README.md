@@ -4,6 +4,36 @@ Executive sales & operations analytics dashboard, auditable data-quality report,
 
 ---
 
+## Live Deployment & Reviewer Access
+
+- **Deployed URL:** https://sar-logistics-intelligence.vercel.app/
+- **Access Protection:** Deployment access is **protected** to preserve company data confidentiality (no unrestricted public exposure of shipment records).
+- **Reviewer Instructions:** Open the deployed URL using the reviewer invitation or protected share link provided in the submission email. No private access tokens or credentials are stored in this repository. If you encounter an access prompt, request access directly from the repository owner / submission sender.
+
+---
+
+## Technology Stack
+
+- **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS 4
+- **UI & Visualization:** shadcn/ui-style components (`class-variance-authority`, `clsx`, `tailwind-merge`), Recharts, Lucide Icons
+- **Financial & Data Logic:** Exact scaled-integer `BigInt` arithmetic (`src/lib/money.ts`), pure typed analytics engine (`src/lib/analytics.ts`, `src/lib/dataQuality.ts`)
+- **Data Pipeline (ETL):** Python 3 standard library (`zipfile`, `xml.etree.ElementTree`, `decimal`) — zero external Python dependencies
+- **CRM Persistence (Prototype):** Versioned browser `LocalStorage` (`sar_logistics_enquiries_v1`)
+- **Testing:** Vitest (frontend unit & reconciliation tests) + Python `unittest` (ETL & benchmark tests)
+- **Hosting:** Vercel (protected static SPA deployment with lazy-loaded views & code splitting)
+
+---
+
+## Final Verification & Test Results
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Frontend tests (Vitest) | `npm test` | **31 / 31 passed** (4 test files: `analytics.test.ts` [13], `enquiry.test.ts` [9], `dataQuality.test.ts` [5], `insights.test.ts` [4]) |
+| Python ETL tests (`unittest`) | `npm run test:py` | **19 / 19 passed** (`tests/test_pipeline.py`) |
+| Type-check & production build | `npm run build` | Passed cleanly (`tsc -b && vite build`) |
+
+---
+
 ## Features Implemented
 
 ### Part A — Sales & Operations Overview
