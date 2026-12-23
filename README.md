@@ -4,11 +4,10 @@ Executive sales & operations analytics dashboard, auditable data-quality report,
 
 ---
 
-## Live Deployment & Reviewer Access
+## Live Deployment & Repository
 
-- **Deployed URL:** https://sar-logistics-intelligence.vercel.app/
-- **Access Protection:** Deployment access is **protected** to preserve company data confidentiality (no unrestricted public exposure of shipment records).
-- **Reviewer Instructions:** Open the deployed URL using the reviewer invitation or protected share link provided in the submission email. No private access tokens or credentials are stored in this repository. If you encounter an access prompt, request access directly from the repository owner / submission sender.
+- **Live URL:** https://sar-logistics-intelligence.vercel.app/
+- **GitHub Repository:** https://github.com/AmiteshKumarDubey/sar-logistics-intelligence
 
 ---
 
@@ -20,7 +19,7 @@ Executive sales & operations analytics dashboard, auditable data-quality report,
 - **Data Pipeline (ETL):** Python 3 standard library (`zipfile`, `xml.etree.ElementTree`, `decimal`) — zero external Python dependencies
 - **CRM Persistence (Prototype):** Versioned browser `LocalStorage` (`sar_logistics_enquiries_v1`)
 - **Testing:** Vitest (frontend unit & reconciliation tests) + Python `unittest` (ETL & benchmark tests)
-- **Hosting:** Vercel (protected static SPA deployment with lazy-loaded views & code splitting)
+- **Hosting:** Vercel (public static SPA deployment with lazy-loaded views & code splitting)
 
 ---
 
